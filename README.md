@@ -9,6 +9,8 @@ Right now it checks your code against PHP 8.1 and PHP 8.3.
 - **PHP 8.1** gets you constructor property promotion, `match`, `str_contains()`, the nullsafe operator, readonly properties, enums, and more.
 - **PHP 8.3** adds typed class constants, readonly classes, `json_validate()`, and a few others.
 
+It only looks at features from PHP 8.0 on, so you won't get older style suggestions like switching `array()` to `[]`.
+
 You'll usually see fewer 8.3 suggestions. PHP 8.2 and 8.3 didn't add as much new syntax as 8.0 and 8.1 did.
 
 Under the hood it runs [Rector](https://getrector.com) in dry-run mode with the WordPress stubs loaded, so Rector knows about core classes like `WP_Widget`. That means it won't suggest changing a method signature that has to match core.
@@ -41,7 +43,7 @@ wp-php-modernizer path/to/your-plugin
 
 If you leave off the path, it checks the current folder.
 
-- Your plugin's `vendor/` and `node_modules/` folders are skipped.
+- Your plugin's `build/` and `tests/` folders are skipped, along with any `vendor/` or `node_modules/` folder.
 - If a file can't be parsed, it shows up at the bottom as `Could not analyze: <file>` and the rest of the report still runs.
 - The exit code is `0` whenever you get a report, because it's giving you suggestions and nothing here should fail your build. You get `2` if the path doesn't exist or Rector can't run.
 

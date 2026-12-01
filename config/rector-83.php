@@ -2,10 +2,6 @@
 
 declare(strict_types=1);
 
-use Rector\ValueObject\PhpVersion;
-
 require_once __DIR__ . '/shared.php';
 
-return wp_php_modernizer_config()
-    ->withPhpSets(php83: true)
-    ->withPhpVersion(PhpVersion::PHP_83);
+return wp_php_modernizer_config(['php80', 'php81', 'php82', 'php83'], 'PHP_83');

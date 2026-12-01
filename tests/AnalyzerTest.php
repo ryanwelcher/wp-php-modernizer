@@ -102,6 +102,19 @@ final class AnalyzerTest extends TestCase
         self::assertCount(3, array_filter($result->suggestions, static fn (Suggestion $s): bool => str_ends_with($s->rule, '\\ChangeSwitchToMatchRector')));
     }
 
+    public function test_only_suggests_php_80_and_newer_features(): void
+    {
+        self::assertSame([], $this->suggestionsFor('includes/class-legacy-syntax.php'));
+    }
+
+    public function test_skips_build_and_tests_folders(): void
+    {
+        foreach (self::$result->suggestions as $suggestion) {
+            self::assertStringStartsNotWith('build/', $suggestion->file);
+            self::assertStringStartsNotWith('tests/', $suggestion->file);
+        }
+    }
+
     public function test_does_not_touch_wp_core_override(): void
     {
         foreach (self::$result->suggestions as $suggestion) {
@@ -118,6 +131,12 @@ final class AnalyzerTest extends TestCase
     public function test_does_not_modify_files(): void
     {
         self::assertSame(self::$hashesBefore, self::hashFixture());
+    }
+
+    /** @return list<Suggestion> */
+    private function suggestionsFor(string $file): array
+    {
+        return array_values(array_filter(self::$result->suggestions, static fn (Suggestion $s): bool => $s->file === $file));
     }
 
     /** @return list<Suggestion> */
