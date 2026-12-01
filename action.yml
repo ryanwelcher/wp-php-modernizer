@@ -1,0 +1,79 @@
+name: WP PHP Modernizer
+description: Suggest modern PHP 8.1 and 8.3 features for a WordPress plugin. Report only, never changes files.
+branding:
+  icon: check-circle
+  color: blue
+
+inputs:
+  path:
+    description: Path to the plugin, relative to the repository root.
+    default: '.'
+  php-version:
+    description: PHP version used to run the tool.
+    default: '8.3'
+  comment:
+    description: Post the report as a pull request comment.
+    default: 'true'
+
+outputs:
+  report:
+    description: The report text.
+    value: ${{ steps.run.outputs.report }}
+
+runs:
+  using: composite
+  steps:
+    - uses: shivammathur/setup-php@v2
+      with:
+        php-version: ${{ inputs.php-version }}
+        tools: composer
+        coverage: none
+
+    - name: Install wp-php-modernizer
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: composer install --no-dev --no-interaction --no-progress
+
+    - name: Analyze plugin
+      id: run
+      shell: bash
+      env:
+        PLUGIN_PATH: ${{ inputs.path }}
+        BIN: ${{ github.action_path }}/bin/wp-php-modernizer
+      run: |
+        "$BIN" "$PLUGIN_PATH" > "$RUNNER_TEMP/wp-php-modernizer.txt"
+        cat "$RUNNER_TEMP/wp-php-modernizer.txt"
+        {
+          echo "report<<WP_PHP_MODERNIZER_EOF"
+          cat "$RUNNER_TEMP/wp-php-modernizer.txt"
+          echo "WP_PHP_MODERNIZER_EOF"
+        } >> "$GITHUB_OUTPUT"
+
+    - name: Comment on pull request
+      if: inputs.comment == 'true' && github.event_name == 'pull_request'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+        REPO: ${{ github.repository }}
+      run: |
+        marker='<!-- wp-php-modernizer -->'
+        {
+          echo "$marker"
+          echo '### Modern PHP suggestions'
+          echo
+          echo '```'
+          cat "$RUNNER_TEMP/wp-php-modernizer.txt"
+          echo '```'
+        } > "$RUNNER_TEMP/wp-php-modernizer-comment.md"
+
+        existing=$(gh api "repos/$REPO/issues/$PR_NUMBER/comments" --paginate \
+          --jq ".[] | select(.body | startswith(\"$marker\")) | .id" | head -n 1)
+
+        if [ -n "$existing" ]; then
+          gh api --method PATCH "repos/$REPO/issues/comments/$existing" \
+            -F "body=@$RUNNER_TEMP/wp-php-modernizer-comment.md" > /dev/null
+        else
+          gh api --method POST "repos/$REPO/issues/$PR_NUMBER/comments" \
+            -F "body=@$RUNNER_TEMP/wp-php-modernizer-comment.md" > /dev/null
+        fi
