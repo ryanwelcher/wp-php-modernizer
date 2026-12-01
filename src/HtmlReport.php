@@ -116,10 +116,14 @@ final class HtmlReport
     private static function diff(string $diff): string
     {
         $out = [];
+        $inHunk = false;
         foreach (preg_split('/\R/', rtrim($diff, "\n")) ?: [] as $line) {
-            if ($line === '' || str_starts_with($line, '---') || str_starts_with($line, '+++')) {
+            // The ---/+++ file headers only appear before the first hunk; later lines starting
+            // with -- or ++ are real code (for example a removed `--$i;`).
+            if ($line === '' || (! $inHunk && (str_starts_with($line, '---') || str_starts_with($line, '+++')))) {
                 continue;
             }
+            $inHunk = $inHunk || str_starts_with($line, '@@');
             $class = match ($line[0]) {
                 '+' => 'add',
                 '-' => 'del',

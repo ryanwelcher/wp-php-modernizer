@@ -15,11 +15,21 @@ foreach ([__DIR__ . '/../vendor/autoload.php', __DIR__ . '/../../../autoload.php
     }
 }
 
+$usage = "Usage: wp-php-modernizer [path] [--html=<file>]\n";
 $path = null;
 $html = null;
-foreach (array_slice($argv, 1) as $arg) {
-    if (str_starts_with($arg, '--html=')) {
+$args = array_slice($argv, 1);
+
+for ($i = 0; $i < count($args); $i++) {
+    $arg = $args[$i];
+
+    if ($arg === '--html') {
+        $html = $args[++$i] ?? '';
+    } elseif (str_starts_with($arg, '--html=')) {
         $html = substr($arg, strlen('--html='));
+    } elseif (str_starts_with($arg, '--')) {
+        fwrite(STDERR, "Unknown option: {$arg}\n" . $usage);
+        exit(2);
     } elseif ($path === null) {
         $path = $arg;
     }
@@ -29,6 +39,19 @@ $path ??= getcwd();
 if (! is_dir($path)) {
     fwrite(STDERR, "Path not found: {$path}\n");
     exit(2);
+}
+
+// Check the report path before scanning, so a typo doesn't cost a full scan.
+if ($html !== null) {
+    if ($html === '') {
+        fwrite(STDERR, "--html needs a file name, like --html=report.html\n");
+        exit(2);
+    }
+    $dir = dirname($html);
+    if (! is_dir($dir) || ! is_writable($dir) || is_dir($html)) {
+        fwrite(STDERR, "Could not write report: {$html}\n");
+        exit(2);
+    }
 }
 
 try {

@@ -65,6 +65,24 @@ final class HtmlReportTest extends TestCase
         self::assertStringContainsString('<span class="del">-old();</span><span class="add">+new();</span>', $html);
     }
 
+    public function test_changed_lines_starting_with_dashes_or_pluses_are_kept(): void
+    {
+        $html = HtmlReport::render(
+            new AnalysisResult(
+                [new Suggestion('a.php', 2, self::SHORT_ARRAY, '5.4')],
+                [],
+                ['a.php' => [self::SHORT_ARRAY => "--- Original\n+++ New\n@@ -1,2 +1,2 @@\n---\$i; \$a = array( 1 );\n+--\$i; \$a = [ 1 ];\n++++\$j;\n"]],
+            ),
+            'P',
+            new DateTimeImmutable('2026-12-01'),
+        );
+
+        self::assertStringContainsString('<span class="del">---$i; $a = array( 1 );</span>', $html);
+        self::assertStringContainsString('<span class="add">+--$i; $a = [ 1 ];</span>', $html);
+        self::assertStringContainsString('<span class="add">++++$j;</span>', $html);
+        self::assertStringNotContainsString('+++ New', $html);
+    }
+
     public function test_summary_counts_per_version(): void
     {
         $html = $this->render([

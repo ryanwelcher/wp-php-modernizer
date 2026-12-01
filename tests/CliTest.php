@@ -103,6 +103,45 @@ final class CliTest extends TestCase
         self::assertStringContainsString('Could not write report: /nope/dir/r.html', $stderr);
     }
 
+    public function test_empty_html_value_is_a_usage_error_before_scanning(): void
+    {
+        [$code, $stdout, $stderr] = $this->runCliArgs([self::FIXTURE, '--html=']);
+
+        self::assertSame(2, $code);
+        self::assertSame('', $stdout);
+        self::assertStringContainsString('--html needs a file name', $stderr);
+    }
+
+    public function test_html_option_with_a_space(): void
+    {
+        $dir = $this->tempDir();
+
+        [$code] = $this->runCliArgs([realpath(self::FIXTURE), '--html', 'after.html'], $dir);
+        self::assertSame(0, $code);
+        self::assertFileExists($dir . '/after.html');
+
+        [$code] = $this->runCliArgs(['--html', 'before.html', realpath(self::FIXTURE)], $dir);
+        self::assertSame(0, $code);
+        self::assertFileExists($dir . '/before.html');
+    }
+
+    public function test_unknown_option_is_a_usage_error(): void
+    {
+        [$code, $stdout, $stderr] = $this->runCliArgs([self::FIXTURE, '--foo']);
+
+        self::assertSame(2, $code);
+        self::assertSame('', $stdout);
+        self::assertStringContainsString('Unknown option: --foo', $stderr);
+    }
+
+    public function test_unwritable_html_path_is_reported_before_scanning(): void
+    {
+        [$code, $stdout] = $this->runCliArgs([self::FIXTURE, '--html=/nope/dir/r.html']);
+
+        self::assertSame(2, $code);
+        self::assertSame('', $stdout);
+    }
+
     /** @return array{int, string, string} */
     private function runCli(string $path, ?string $cwd = null): array
     {
