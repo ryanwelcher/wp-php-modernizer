@@ -4,6 +4,8 @@
 declare(strict_types=1);
 
 use WpPhpModernizer\Analyzer;
+use WpPhpModernizer\HtmlReport;
+use WpPhpModernizer\PluginName;
 use WpPhpModernizer\ReportFormatter;
 
 foreach ([__DIR__ . '/../vendor/autoload.php', __DIR__ . '/../../../autoload.php'] as $autoload) {
@@ -13,7 +15,16 @@ foreach ([__DIR__ . '/../vendor/autoload.php', __DIR__ . '/../../../autoload.php
     }
 }
 
-$path = $argv[1] ?? getcwd();
+$path = null;
+$html = null;
+foreach (array_slice($argv, 1) as $arg) {
+    if (str_starts_with($arg, '--html=')) {
+        $html = substr($arg, strlen('--html='));
+    } elseif ($path === null) {
+        $path = $arg;
+    }
+}
+$path ??= getcwd();
 
 if (! is_dir($path)) {
     fwrite(STDERR, "Path not found: {$path}\n");
@@ -28,4 +39,14 @@ try {
 }
 
 echo ReportFormatter::format($result->suggestions, $result->unanalyzed);
+
+if ($html !== null) {
+    $page = HtmlReport::render($result, PluginName::detect($path), new DateTimeImmutable());
+    if (@file_put_contents($html, $page) === false) {
+        fwrite(STDERR, "Could not write report: {$html}\n");
+        exit(2);
+    }
+    fwrite(STDERR, "HTML report written to {$html}\n");
+}
+
 exit(0);

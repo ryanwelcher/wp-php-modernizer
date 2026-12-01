@@ -72,10 +72,50 @@ final class CliTest extends TestCase
         self::assertStringContainsString('Path not found', $err);
     }
 
+    public function test_html_option_writes_report(): void
+    {
+        $out = $this->tempDir() . '/r.html';
+
+        [$code, $stdout, $stderr] = $this->runCliArgs([self::FIXTURE, '--html=' . $out]);
+
+        self::assertSame(0, $code);
+        self::assertFileExists($out);
+        self::assertStringContainsString('Sample Plugin', (string) file_get_contents($out));
+        self::assertMatchesRegularExpression('/^Summary: \d+ suggestions/m', $stdout);
+        self::assertStringContainsString('HTML report written to', $stderr);
+    }
+
+    public function test_html_option_before_path_and_relative(): void
+    {
+        $dir = $this->tempDir();
+
+        [$code] = $this->runCliArgs(['--html=out.html', realpath(self::FIXTURE)], $dir);
+
+        self::assertSame(0, $code);
+        self::assertFileExists($dir . '/out.html');
+    }
+
+    public function test_unwritable_html_path(): void
+    {
+        [$code, , $stderr] = $this->runCliArgs([self::FIXTURE, '--html=/nope/dir/r.html']);
+
+        self::assertSame(2, $code);
+        self::assertStringContainsString('Could not write report: /nope/dir/r.html', $stderr);
+    }
+
     /** @return array{int, string, string} */
     private function runCli(string $path, ?string $cwd = null): array
     {
-        $process = proc_open([PHP_BINARY, self::BIN, $path], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, $cwd);
+        return $this->runCliArgs([$path], $cwd);
+    }
+
+    /**
+     * @param list<string> $args
+     * @return array{int, string, string}
+     */
+    private function runCliArgs(array $args, ?string $cwd = null): array
+    {
+        $process = proc_open([PHP_BINARY, self::BIN, ...$args], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, $cwd);
         $out = stream_get_contents($pipes[1]);
         $err = stream_get_contents($pipes[2]);
         fclose($pipes[1]);

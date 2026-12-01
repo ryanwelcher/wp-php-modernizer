@@ -57,6 +57,14 @@ final class HtmlReportTest extends TestCase
         self::assertStringNotContainsString('+++ New', $html);
     }
 
+    public function test_diff_lines_have_no_blank_line_between_them(): void
+    {
+        $html = $this->render([new Suggestion('a.php', 2, self::CONTAINS, '8.0')]);
+
+        // Each line is a block span, so a newline between spans would render as an empty line.
+        self::assertStringContainsString('<span class="del">-old();</span><span class="add">+new();</span>', $html);
+    }
+
     public function test_summary_counts_per_version(): void
     {
         $html = $this->render([

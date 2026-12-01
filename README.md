@@ -54,6 +54,14 @@ wp-php-modernizer path/to/your-plugin
 
 If you leave off the path, it checks the current folder.
 
+Add `--html` if you also want a page you can open in your browser:
+
+```bash
+wp-php-modernizer path/to/your-plugin --html=report.html
+```
+
+The page shows the before and after code for every suggestion. You can uncheck a PHP version to hide its suggestions, so if your plugin still supports 7.4, you can hide everything above that and work through what's left.
+
 - Your plugin's `build/` and `tests/` folders are skipped, along with any `vendor/` or `node_modules/` folder.
 - It won't suggest `foo(...)` for a callback you pass to `add_action()` or `add_filter()`. Every `(...)` makes a new closure, so nobody could unhook it with `remove_action()` anymore.
 - If a file can't be parsed, it shows up at the bottom as `Could not analyze: <file>` and the rest of the report still runs.

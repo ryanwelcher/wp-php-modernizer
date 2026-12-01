@@ -129,7 +129,7 @@ final class HtmlReport
             $out[] = "<span class=\"{$class}\">" . self::e($line) . '</span>';
         }
 
-        return $out === [] ? '' : '<pre class="diff">' . implode("\n", $out) . "</pre>\n";
+        return $out === [] ? '' : '<pre class="diff">' . implode('', $out) . "</pre>\n";
     }
 
     private static function e(string $text): string
