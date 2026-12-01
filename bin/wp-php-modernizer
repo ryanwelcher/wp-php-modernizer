@@ -1,0 +1,31 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use WpPhpModernizer\Analyzer;
+use WpPhpModernizer\ReportFormatter;
+
+foreach ([__DIR__ . '/../vendor/autoload.php', __DIR__ . '/../../../autoload.php'] as $autoload) {
+    if (is_file($autoload)) {
+        require $autoload;
+        break;
+    }
+}
+
+$path = $argv[1] ?? getcwd();
+
+if (! is_dir($path)) {
+    fwrite(STDERR, "Path not found: {$path}\n");
+    exit(2);
+}
+
+try {
+    $result = (new Analyzer())->analyze($path);
+} catch (RuntimeException $e) {
+    fwrite(STDERR, $e->getMessage() . "\n");
+    exit(2);
+}
+
+echo ReportFormatter::format($result->suggestions, $result->unanalyzed);
+exit(0);
