@@ -63,7 +63,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: ryanwelcher/wp-php-modernizer@main
+      - uses: ryanwelcher/wp-php-modernizer@trunk
 ```
 
 Every pull request gets one comment with the report. When you push more commits, the action updates that comment instead of posting a new one.
