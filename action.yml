@@ -50,7 +50,11 @@ runs:
         } >> "$GITHUB_OUTPUT"
 
     - name: Comment on pull request
-      if: inputs.comment == 'true' && github.event_name == 'pull_request'
+      # Fork PRs get a read-only token, so they get the report in the job log only.
+      if: >-
+        inputs.comment == 'true'
+        && github.event_name == 'pull_request'
+        && github.event.pull_request.head.repo.full_name == github.repository
       shell: bash
       env:
         GH_TOKEN: ${{ github.token }}
@@ -58,22 +62,36 @@ runs:
         REPO: ${{ github.repository }}
       run: |
         marker='<!-- wp-php-modernizer -->'
+        report="$RUNNER_TEMP/wp-php-modernizer.txt"
+        body="$RUNNER_TEMP/wp-php-modernizer-comment.md"
+
+        # GitHub caps comments at 65,536 characters.
+        limit=60000
         {
           echo "$marker"
           echo '### Modern PHP suggestions'
           echo
-          echo '```'
-          cat "$RUNNER_TEMP/wp-php-modernizer.txt"
-          echo '```'
-        } > "$RUNNER_TEMP/wp-php-modernizer-comment.md"
+          echo '````'
+          if [ "$(wc -c < "$report")" -gt "$limit" ]; then
+            head -c "$limit" "$report"
+            echo
+            echo '...'
+            echo '````'
+            echo
+            echo 'The report is too long for a comment. See the job log for all of it.'
+          else
+            cat "$report"
+            echo '````'
+          fi
+        } > "$body"
 
         existing=$(gh api "repos/$REPO/issues/$PR_NUMBER/comments" --paginate \
-          --jq ".[] | select(.body | startswith(\"$marker\")) | .id" | head -n 1)
+          --jq ".[] | select(.body | startswith(\"$marker\")) | .id" | head -n 1) || existing=''
 
         if [ -n "$existing" ]; then
-          gh api --method PATCH "repos/$REPO/issues/comments/$existing" \
-            -F "body=@$RUNNER_TEMP/wp-php-modernizer-comment.md" > /dev/null
+          gh api --method PATCH "repos/$REPO/issues/comments/$existing" -F "body=@$body" > /dev/null \
+            || echo "::warning::Could not update the pull request comment. The report is in the job log."
         else
-          gh api --method POST "repos/$REPO/issues/$PR_NUMBER/comments" \
-            -F "body=@$RUNNER_TEMP/wp-php-modernizer-comment.md" > /dev/null
+          gh api --method POST "repos/$REPO/issues/$PR_NUMBER/comments" -F "body=@$body" > /dev/null \
+            || echo "::warning::Could not post the pull request comment. The report is in the job log."
         fi

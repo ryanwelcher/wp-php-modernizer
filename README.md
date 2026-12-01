@@ -70,6 +70,8 @@ jobs:
 
 Every pull request gets one comment with the report. When you push more commits, the action updates that comment instead of posting a new one.
 
+Pull requests from forks don't get a comment, because GitHub only gives them a read-only token. The report is still in the job log.
+
 | Input | Default | What it does |
 | --- | --- | --- |
 | `path` | `.` | Where your plugin lives in the repo |

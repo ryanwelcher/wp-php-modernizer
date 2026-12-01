@@ -8,7 +8,7 @@ use Rector\Configuration\RectorConfigBuilder;
 
 /**
  * Shared Rector setup: target plugin from the environment, its bundled
- * dependencies skipped, and WordPress stubs autoloaded so Rector knows core classes.
+ * dependencies (at any depth) skipped, and WordPress stubs autoloaded so Rector knows core classes.
  */
 function wp_php_modernizer_config(): RectorConfigBuilder
 {
@@ -21,6 +21,11 @@ function wp_php_modernizer_config(): RectorConfigBuilder
 
     return RectorConfig::configure()
         ->withPaths([$target])
-        ->withSkip([$target . '/vendor', $target . '/node_modules'])
+        ->withSkip([
+            $target . '/vendor',
+            $target . '/node_modules',
+            $target . '/*/vendor/*',
+            $target . '/*/node_modules/*',
+        ])
         ->withAutoloadPaths([$stubs]);
 }

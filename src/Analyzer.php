@@ -19,7 +19,7 @@ final class Analyzer
     {
         $root = rtrim((string) realpath($pluginPath), '/');
 
-        // file => rule => ['version' => ..., 'diff' => ...]; the 8.1 run wins for rules found in both.
+        // file => rule => version; the 8.1 run wins for rules found in both.
         $found = [];
         $diffs = [];
         $unanalyzed = [];
@@ -42,6 +42,26 @@ final class Analyzer
             }
         }
 
+        // Files with several rules need one diff per rule to get each rule's lines.
+        // Batch them: one --only run per rule, covering every file that rule touched.
+        $ruleDiffs = [];
+        $batches = [];
+        foreach ($found as $file => $rules) {
+            if (count($rules) > 1) {
+                foreach ($rules as $rule => $version) {
+                    $batches[$version][$rule][] = $root . '/' . $file;
+                }
+            }
+        }
+        foreach ($batches as $version => $rules) {
+            foreach ($rules as $rule => $files) {
+                $report = $this->runner->run(self::CONFIGS[$version], $root, $rule, $files);
+                foreach ($report['file_diffs'] ?? [] as $fileDiff) {
+                    $ruleDiffs[$rule][$this->relative($fileDiff['file'], $root)] = $fileDiff['diff'];
+                }
+            }
+        }
+
         $suggestions = [];
         foreach ($found as $file => $rules) {
             $pending = [];
@@ -50,7 +70,7 @@ final class Analyzer
             foreach ($rules as $rule => $version) {
                 $diff = count($rules) === 1
                     ? $diffs[$version][$file]
-                    : $this->singleRuleDiff($version, $root, $rule, $file);
+                    : ($ruleDiffs[$rule][$file] ?? '');
                 $lines = DiffParser::changedLines($diff);
 
                 if ($lines === []) {
@@ -81,15 +101,15 @@ final class Analyzer
         return new AnalysisResult($suggestions, $unanalyzed);
     }
 
-    private function singleRuleDiff(string $version, string $root, string $rule, string $file): string
-    {
-        $report = $this->runner->run(self::CONFIGS[$version], $root, $rule, $file);
-
-        return $report['file_diffs'][0]['diff'] ?? '';
-    }
-
+    /**
+     * Rector reports paths relative to its working directory (this package), or absolute.
+     */
     private function relative(string $file, string $root): string
     {
-        return str_starts_with($file, $root . '/') ? substr($file, strlen($root) + 1) : (string) preg_replace('#^\./#', '', $file);
+        if (! str_starts_with($file, '/')) {
+            $file = realpath(dirname(__DIR__) . '/' . $file) ?: $file;
+        }
+
+        return str_starts_with($file, $root . '/') ? substr($file, strlen($root) + 1) : $file;
     }
 }

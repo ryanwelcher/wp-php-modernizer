@@ -7,7 +7,7 @@ namespace WpPhpModernizer;
 final class DiffParser
 {
     /**
-     * Original-file line number of the first changed line in each hunk.
+     * Original-file line number where each run of changed lines starts.
      *
      * @return list<int>
      */
@@ -15,7 +15,7 @@ final class DiffParser
     {
         $lines = [];
         $current = null;
-        $recorded = true;
+        $inChange = false;
 
         foreach (preg_split('/\R/', $diff) as $line) {
             if ($current === null && (str_starts_with($line, '---') || str_starts_with($line, '+++'))) {
@@ -24,7 +24,7 @@ final class DiffParser
 
             if (preg_match('/^@@ -(\d+)/', $line, $match)) {
                 $current = (int) $match[1];
-                $recorded = false;
+                $inChange = false;
                 continue;
             }
 
@@ -34,10 +34,11 @@ final class DiffParser
 
             $first = $line[0] ?? ' ';
 
-            if (($first === '-' || $first === '+') && ! $recorded) {
+            $isChange = $first === '-' || $first === '+';
+            if ($isChange && ! $inChange) {
                 $lines[] = $current;
-                $recorded = true;
             }
+            $inChange = $isChange;
 
             if ($first !== '+') {
                 $current++;

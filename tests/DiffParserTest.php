@@ -39,6 +39,26 @@ final class DiffParserTest extends TestCase
         self::assertSame([10, 89], DiffParser::changedLines($diff));
     }
 
+    public function test_separate_changes_in_one_hunk_each_get_a_line(): void
+    {
+        $diff = implode("\n", [
+            '@@ -1,9 +1,9 @@',
+            ' <?php',
+            ' function f( $a, $b ) {',
+            '-    $x = strpos( $a, "n" ) !== false;',
+            '+    $x = str_contains( $a, "n" );',
+            '     one();',
+            '     two();',
+            '     three();',
+            '     four();',
+            '-    $y = strpos( $b, "n" ) !== false;',
+            '+    $y = str_contains( $b, "n" );',
+            ' }',
+        ]);
+
+        self::assertSame([3, 8], DiffParser::changedLines($diff));
+    }
+
     public function test_ignores_file_headers(): void
     {
         $diff = implode("\n", [

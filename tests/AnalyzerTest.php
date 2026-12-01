@@ -7,6 +7,7 @@ namespace WpPhpModernizer\Tests;
 use PHPUnit\Framework\TestCase;
 use WpPhpModernizer\AnalysisResult;
 use WpPhpModernizer\Analyzer;
+use WpPhpModernizer\RectorRunner;
 use WpPhpModernizer\Suggestion;
 
 final class AnalyzerTest extends TestCase
@@ -69,7 +70,36 @@ final class AnalyzerTest extends TestCase
         foreach (self::$result->suggestions as $suggestion) {
             self::assertStringStartsNotWith('vendor/', $suggestion->file);
             self::assertStringStartsNotWith('node_modules/', $suggestion->file);
+            self::assertStringNotContainsString('/vendor/', $suggestion->file);
         }
+    }
+
+    public function test_rector_runs_once_per_rule_not_once_per_file_and_rule(): void
+    {
+        $dir = sys_get_temp_dir() . '/wppm-runs-' . bin2hex(random_bytes(4));
+        mkdir($dir);
+        foreach (['One', 'Two', 'Three'] as $name) {
+            $code = str_replace('class Sample_Settings', "class Sample_Settings_{$name}", (string) file_get_contents(self::FIXTURE . '/includes/class-settings.php'));
+            file_put_contents("{$dir}/settings-{$name}.php", $code);
+        }
+
+        $runner = new class () extends RectorRunner {
+            public int $runs = 0;
+
+            public function run(string $config, string $pluginPath, ?string $only = null, array $files = []): array
+            {
+                $this->runs++;
+
+                return parent::run($config, $pluginPath, $only, $files);
+            }
+        };
+
+        $result = (new Analyzer($runner))->analyze($dir);
+        exec('rm -rf ' . escapeshellarg($dir));
+
+        // Two full runs plus one --only run per rule (3 rules), regardless of file count.
+        self::assertSame(5, $runner->runs);
+        self::assertCount(3, array_filter($result->suggestions, static fn (Suggestion $s): bool => str_ends_with($s->rule, '\\ChangeSwitchToMatchRector')));
     }
 
     public function test_does_not_touch_wp_core_override(): void
