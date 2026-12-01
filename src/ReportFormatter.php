@@ -45,16 +45,9 @@ final class ReportFormatter
 
             $blocks[] = self::summary($suggestions);
 
-            $above = count(array_filter($suggestions, static fn (Suggestion $s): bool => RuleVersions::isAboveRecommended($s->version)));
-            if ($above > 0) {
-                $blocks[] = sprintf(
-                    '%d %s marked (above recommended). %s a newer PHP than %s, the version WordPress recommends, so only use %s if your plugin requires that version.',
-                    $above,
-                    $above === 1 ? 'suggestion is' : 'suggestions are',
-                    $above === 1 ? 'It needs' : 'They need',
-                    RuleVersions::RECOMMENDED,
-                    $above === 1 ? 'it' : 'them',
-                );
+            $note = self::aboveRecommendedNote(count(array_filter($suggestions, static fn (Suggestion $s): bool => RuleVersions::isAboveRecommended($s->version))));
+            if ($note !== null) {
+                $blocks[] = $note;
             }
         }
 
@@ -65,8 +58,27 @@ final class ReportFormatter
         return implode("\n\n", $blocks) . "\n";
     }
 
+    /**
+     * The note printed under the summary when suggestions need a version above the recommended one.
+     */
+    public static function aboveRecommendedNote(int $count): ?string
+    {
+        if ($count === 0) {
+            return null;
+        }
+
+        return sprintf(
+            '%d %s marked (above recommended). %s a newer PHP than %s, the version WordPress recommends, so only use %s if your plugin requires that version.',
+            $count,
+            $count === 1 ? 'suggestion is' : 'suggestions are',
+            $count === 1 ? 'It needs' : 'They need',
+            RuleVersions::RECOMMENDED,
+            $count === 1 ? 'it' : 'them',
+        );
+    }
+
     /** @param list<int> $lines */
-    private static function lineList(array $lines): string
+    public static function lineList(array $lines): string
     {
         if (count($lines) === 1) {
             return 'Line ' . $lines[0];
