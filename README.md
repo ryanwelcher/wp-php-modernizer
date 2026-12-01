@@ -55,6 +55,7 @@ wp-php-modernizer path/to/your-plugin
 If you leave off the path, it checks the current folder.
 
 - Your plugin's `build/` and `tests/` folders are skipped, along with any `vendor/` or `node_modules/` folder.
+- It won't suggest `foo(...)` for a callback you pass to `add_action()` or `add_filter()`. Every `(...)` makes a new closure, so nobody could unhook it with `remove_action()` anymore.
 - If a file can't be parsed, it shows up at the bottom as `Could not analyze: <file>` and the rest of the report still runs.
 - The exit code is `0` whenever you get a report, because it's giving you suggestions and nothing here should fail your build. You get `2` if the path doesn't exist or Rector can't run.
 

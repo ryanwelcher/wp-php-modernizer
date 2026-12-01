@@ -20,6 +20,7 @@ final class RuleDescriptionsTest extends TestCase
         self::assertSame('Use array_find()', RuleDescriptions::describe('Rector\Php84\Rector\Foreach_\ForeachToArrayFindRector'));
         self::assertSame('Use array_first() or array_last()', RuleDescriptions::describe('Rector\Php85\Rector\ArrayDimFetch\ArrayFirstLastRector'));
         self::assertSame('Use clamp()', RuleDescriptions::describe('Rector\Php86\Rector\FuncCall\MinMaxToClampRector'));
+        self::assertSame('Use first-class callable syntax', RuleDescriptions::describe('Rector\CodingStyle\Rector\FuncCall\FunctionFirstClassCallableRector'));
         self::assertSame('Make property readonly', RuleDescriptions::describe('Rector\Php81\Rector\Property\ReadOnlyPropertyRector'));
     }
 

@@ -117,6 +117,17 @@ final class AnalyzerTest extends TestCase
         self::assertCount(3, array_filter($result->suggestions, static fn (Suggestion $s): bool => str_ends_with($s->rule, '\\ChangeSwitchToMatchRector')));
     }
 
+    public function test_hook_callbacks_are_not_turned_into_first_class_callables(): void
+    {
+        $lines = array_map(
+            static fn (Suggestion $s): int => $s->line,
+            array_filter($this->suggestionsFor('includes/class-hooks.php'), static fn (Suggestion $s): bool => str_contains($s->rule, 'FirstClassCallable')),
+        );
+
+        // Line 5 and 8 register hooks (remove_action() needs the original callback); line 10 is array_map().
+        self::assertSame([10], array_values($lines));
+    }
+
     public function test_skips_build_and_tests_folders(): void
     {
         foreach (self::$result->suggestions as $suggestion) {

@@ -8,6 +8,9 @@ final class Analyzer
 {
     private const CONFIG = __DIR__ . '/../config/rector.php';
 
+    /** @var array<string, list<string>> Source lines per absolute path, read on demand. */
+    private array $sourceLines = [];
+
     public function __construct(private readonly RectorRunner $runner = new RectorRunner())
     {
     }
@@ -86,10 +89,39 @@ final class Analyzer
             }
         }
 
+        $suggestions = array_values(array_filter(
+            $suggestions,
+            fn (Suggestion $s): bool => ! (str_contains($s->rule, 'FirstClassCallable') && $this->isHookCallback($root . '/' . $s->file, $s->line)),
+        ));
+
         $unanalyzed = array_values(array_unique($unanalyzed));
         sort($unanalyzed);
 
         return new AnalysisResult($suggestions, $unanalyzed);
+    }
+
+    /**
+     * Whether the statement around a line registers or checks a hook callback.
+     *
+     * A first-class callable (foo(...)) makes a new closure every time, so a hook
+     * registered with one can no longer be removed with remove_action()/remove_filter().
+     * Walks back from the line to the end of the previous statement, so a callback on
+     * its own line inside a multi-line add_action( ... ) call still counts.
+     */
+    private function isHookCallback(string $path, int $line): bool
+    {
+        $this->sourceLines[$path] ??= file($path) ?: [];
+        $lines = $this->sourceLines[$path];
+
+        $statement = '';
+        for ($i = $line - 1; $i >= 0 && isset($lines[$i]); $i--) {
+            if ($i < $line - 1 && preg_match('/[;{}]\s*$/', $lines[$i])) {
+                break;
+            }
+            $statement = $lines[$i] . $statement;
+        }
+
+        return (bool) preg_match('/\b(add|remove|has)_(action|filter)\s*\(/', $statement);
     }
 
     /**
