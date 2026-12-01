@@ -44,12 +44,32 @@ final class Analyzer
 
         $suggestions = [];
         foreach ($found as $file => $rules) {
+            $pending = [];
+            $claimed = [];
+
             foreach ($rules as $rule => $version) {
                 $diff = count($rules) === 1
                     ? $diffs[$version][$file]
                     : $this->singleRuleDiff($version, $root, $rule, $file);
+                $lines = DiffParser::changedLines($diff);
 
-                foreach (DiffParser::changedLines($diff) as $line) {
+                if ($lines === []) {
+                    // The rule only applies on top of another rule's change (e.g. readonly after promotion).
+                    $pending[$rule] = $version;
+                    continue;
+                }
+
+                foreach ($lines as $line) {
+                    $suggestions[] = new Suggestion($file, $line, $rule, $version);
+                    $claimed[] = $line;
+                }
+            }
+
+            foreach ($pending as $rule => $version) {
+                $combined = DiffParser::changedLines($diffs[$version][$file]);
+                $lines = array_values(array_diff($combined, $claimed)) ?: array_slice($combined, 0, 1);
+
+                foreach ($lines as $line) {
                     $suggestions[] = new Suggestion($file, $line, $rule, $version);
                 }
             }

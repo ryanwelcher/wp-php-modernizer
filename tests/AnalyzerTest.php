@@ -55,6 +55,15 @@ final class AnalyzerTest extends TestCase
         self::assertSame(13, $match[0]->line);
     }
 
+    public function test_rule_that_depends_on_another_rule_is_still_reported(): void
+    {
+        $found = $this->find('includes/class-settings.php', 'ReadOnlyPropertyRector');
+
+        self::assertNotSame([], $found);
+        self::assertSame('8.1', $found[0]->version);
+        self::assertSame(4, $found[0]->line);
+    }
+
     public function test_skips_vendor_and_node_modules(): void
     {
         foreach (self::$result->suggestions as $suggestion) {
