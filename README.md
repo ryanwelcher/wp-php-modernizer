@@ -4,10 +4,10 @@ Point this at your WordPress plugin and it tells you where newer PHP features wo
 
 It only reports. It never changes your files.
 
-Right now it checks against two targets:
+Right now it checks your code against PHP 8.1 and PHP 8.3.
 
-- **PHP 8.1**: constructor property promotion, `match`, `str_contains()`, the nullsafe operator, readonly properties, enums, and more.
-- **PHP 8.3**: typed class constants, readonly classes, `json_validate()`, and a few others.
+- **PHP 8.1** gets you constructor property promotion, `match`, `str_contains()`, the nullsafe operator, readonly properties, enums, and more.
+- **PHP 8.3** adds typed class constants, readonly classes, `json_validate()`, and a few others.
 
 You'll usually see fewer 8.3 suggestions. PHP 8.2 and 8.3 didn't add as much new syntax as 8.0 and 8.1 did.
 
@@ -41,11 +41,9 @@ wp-php-modernizer path/to/your-plugin
 
 If you leave off the path, it checks the current folder.
 
-A few things to know:
-
 - Your plugin's `vendor/` and `node_modules/` folders are skipped.
 - If a file can't be parsed, it shows up at the bottom as `Could not analyze: <file>` and the rest of the report still runs.
-- The exit code is `0` whenever you get a report, because these are suggestions, not failures. You get `2` if the path doesn't exist or Rector can't run.
+- The exit code is `0` whenever you get a report, because it's giving you suggestions and nothing here should fail your build. You get `2` if the path doesn't exist or Rector can't run.
 
 ## Use it as a GitHub Action
 
