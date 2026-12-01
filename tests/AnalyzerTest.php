@@ -79,6 +79,20 @@ final class AnalyzerTest extends TestCase
         self::assertSame(4, $found[0]->line);
     }
 
+    public function test_each_suggestion_has_its_rule_diff(): void
+    {
+        $match = self::$result->diffs['includes/class-settings.php']['Rector\Php80\Rector\Switch_\ChangeSwitchToMatchRector'];
+        self::assertStringContainsString('match', $match);
+        self::assertStringNotContainsString('readonly', $match);
+
+        self::assertStringContainsString('str_contains', self::$result->diffs['sample-plugin.php']['Rector\Php80\Rector\NotIdentical\StrContainsRector']);
+    }
+
+    public function test_dependent_rule_gets_the_combined_diff(): void
+    {
+        self::assertStringContainsString('readonly', self::$result->diffs['includes/class-settings.php']['Rector\Php81\Rector\Property\ReadOnlyPropertyRector']);
+    }
+
     public function test_skips_vendor_and_node_modules(): void
     {
         foreach (self::$result->suggestions as $suggestion) {

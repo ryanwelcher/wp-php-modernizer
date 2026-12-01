@@ -58,6 +58,7 @@ final class Analyzer
         }
 
         $suggestions = [];
+        $usedDiffs = [];
         foreach ($found as $file => $rules) {
             $pending = [];
             $claimed = [];
@@ -77,6 +78,7 @@ final class Analyzer
                     $suggestions[] = new Suggestion($file, $line, $rule, $version);
                     $claimed[] = $line;
                 }
+                $usedDiffs[$file][$rule] = $diff;
             }
 
             foreach ($pending as $rule => $version) {
@@ -86,6 +88,7 @@ final class Analyzer
                 foreach ($lines as $line) {
                     $suggestions[] = new Suggestion($file, $line, $rule, $version);
                 }
+                $usedDiffs[$file][$rule] = $diffs[$file];
             }
         }
 
@@ -97,7 +100,7 @@ final class Analyzer
         $unanalyzed = array_values(array_unique($unanalyzed));
         sort($unanalyzed);
 
-        return new AnalysisResult($suggestions, $unanalyzed);
+        return new AnalysisResult($suggestions, $unanalyzed, $usedDiffs);
     }
 
     /**
