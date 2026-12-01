@@ -14,6 +14,8 @@ final class ReportFormatterTest extends TestCase
     private const MATCH = 'Rector\Php80\Rector\Switch_\ChangeSwitchToMatchRector';
     private const CONST_TYPE = 'Rector\Php83\Rector\ClassConst\AddTypeToConstRector';
     private const CONTAINS = 'Rector\Php80\Rector\NotIdentical\StrContainsRector';
+    private const FIND = 'Rector\Php84\Rector\Foreach_\ForeachToArrayFindRector';
+    private const CLAMP = 'Rector\Php86\Rector\FuncCall\MinMaxToClampRector';
 
     private const SHORT_ARRAY = 'Rector\Php54\Rector\Array_\LongArrayToShortArrayRector';
 
@@ -80,6 +82,35 @@ final class ReportFormatterTest extends TestCase
         $lines = explode("\n", rtrim(ReportFormatter::format([new Suggestion('a.php', 1, self::CONTAINS, '8.0')])));
 
         self::assertSame('Summary: 1 suggestion (1 needs PHP 8.0)', end($lines));
+    }
+
+    public function test_versions_above_recommended_get_a_notice(): void
+    {
+        $output = ReportFormatter::format([
+            new Suggestion('a.php', 3, self::CONTAINS, '8.0'),
+            new Suggestion('a.php', 9, self::FIND, '8.4'),
+            new Suggestion('a.php', 12, self::CLAMP, '8.6'),
+        ]);
+
+        $expected = <<<TXT
+        a.php
+          [8.0] Line 3  Use str_contains()
+          [8.4] Line 9  Use array_find()  (above recommended)
+          [8.6] Line 12  Use clamp()  (above recommended)
+
+        Summary: 3 suggestions (1 needs PHP 8.0, 1 needs PHP 8.4, 1 needs PHP 8.6)
+
+        2 suggestions are marked (above recommended). They need a newer PHP than 8.3, the version WordPress recommends, so only use them if your plugin requires that version.
+        TXT;
+
+        self::assertSame($expected, rtrim($output));
+    }
+
+    public function test_no_notice_when_nothing_is_above_recommended(): void
+    {
+        $output = ReportFormatter::format([new Suggestion('a.php', 9, self::CONST_TYPE, '8.3')]);
+
+        self::assertStringNotContainsString('above recommended', $output);
     }
 
     public function test_empty(): void

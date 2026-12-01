@@ -37,12 +37,25 @@ final class ReportFormatter
 
                 $out = [$file];
                 foreach ($entries as $entry) {
-                    $out[] = sprintf('  [%s] %s  %s', $entry['version'], self::lineList($entry['lines']), RuleDescriptions::describe($entry['rule']));
+                    $out[] = sprintf('  [%s] %s  %s', $entry['version'], self::lineList($entry['lines']), RuleDescriptions::describe($entry['rule']))
+                        . (RuleVersions::isAboveRecommended($entry['version']) ? '  (above recommended)' : '');
                 }
                 $blocks[] = implode("\n", $out);
             }
 
             $blocks[] = self::summary($suggestions);
+
+            $above = count(array_filter($suggestions, static fn (Suggestion $s): bool => RuleVersions::isAboveRecommended($s->version)));
+            if ($above > 0) {
+                $blocks[] = sprintf(
+                    '%d %s marked (above recommended). %s a newer PHP than %s, the version WordPress recommends, so only use %s if your plugin requires that version.',
+                    $above,
+                    $above === 1 ? 'suggestion is' : 'suggestions are',
+                    $above === 1 ? 'It needs' : 'They need',
+                    RuleVersions::RECOMMENDED,
+                    $above === 1 ? 'it' : 'them',
+                );
+            }
         }
 
         if ($unanalyzed !== []) {

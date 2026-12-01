@@ -12,7 +12,16 @@ use Composer\InstalledVersions;
  */
 final class RuleVersions
 {
-    public const VERSIONS = ['5.2', '5.3', '5.4', '5.5', '5.6', '7.0', '7.1', '7.2', '7.3', '7.4', '8.0', '8.1', '8.2', '8.3'];
+    /** Every PHP version Rector has a rule set for, up to the latest release (8.6, November 2026). */
+    public const VERSIONS = ['5.2', '5.3', '5.4', '5.5', '5.6', '7.0', '7.1', '7.2', '7.3', '7.4', '8.0', '8.1', '8.2', '8.3', '8.4', '8.5', '8.6'];
+
+    /** The PHP version wordpress.org/about/requirements recommends. Suggestions above it get a notice. */
+    public const RECOMMENDED = '8.3';
+
+    public static function isAboveRecommended(string $version): bool
+    {
+        return version_compare($version, self::RECOMMENDED, '>');
+    }
 
     /** @var array<string, string>|null */
     private static ?array $map = null;

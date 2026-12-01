@@ -35,6 +35,16 @@ final class RuleDescriptions
         'JsonValidateRector' => 'Use json_validate()',
         'AddOverrideAttributeToOverriddenMethodsRector' => 'Add the #[\Override] attribute',
         'DynamicClassConstFetchRector' => 'Use dynamic class constant fetch',
+        'ForeachToArrayFindRector' => 'Use array_find()',
+        'ForeachToArrayFindKeyRector' => 'Use array_find_key()',
+        'ForeachToArrayAnyRector' => 'Use array_any()',
+        'ForeachToArrayAllRector' => 'Use array_all()',
+        'NewMethodCallWithoutParenthesesRector' => 'Drop the parentheses around new',
+        'ExplicitNullableParamTypeRector' => 'Make the nullable parameter type explicit',
+        'ArrayFirstLastRector' => 'Use array_first() or array_last()',
+        'AddOverrideAttributeToOverriddenPropertiesRector' => 'Add the #[\\Override] attribute',
+        'MinMaxToClampRector' => 'Use clamp()',
+        'ConstructorReadonlyAssignToDefaultRector' => 'Use a default value on the readonly property',
     ];
 
     public static function describe(string $ruleClass): string

@@ -17,6 +17,9 @@ final class RuleDescriptionsTest extends TestCase
         self::assertSame('Add types to class constants', RuleDescriptions::describe('Rector\Php83\Rector\ClassConst\AddTypeToConstRector'));
         self::assertSame('Use short array syntax []', RuleDescriptions::describe('Rector\Php54\Rector\Array_\LongArrayToShortArrayRector'));
         self::assertSame('Use the ?? operator', RuleDescriptions::describe('Rector\Php70\Rector\Ternary\TernaryToNullCoalescingRector'));
+        self::assertSame('Use array_find()', RuleDescriptions::describe('Rector\Php84\Rector\Foreach_\ForeachToArrayFindRector'));
+        self::assertSame('Use array_first() or array_last()', RuleDescriptions::describe('Rector\Php85\Rector\ArrayDimFetch\ArrayFirstLastRector'));
+        self::assertSame('Use clamp()', RuleDescriptions::describe('Rector\Php86\Rector\FuncCall\MinMaxToClampRector'));
         self::assertSame('Make property readonly', RuleDescriptions::describe('Rector\Php81\Rector\Property\ReadOnlyPropertyRector'));
     }
 

@@ -4,9 +4,11 @@ Point this at your WordPress plugin and it tells you where newer PHP features wo
 
 It only reports. It never changes your files.
 
-It looks for anything that newer PHP has a better way to write, all the way from PHP 5.2 up to 8.3. So you'll see old stuff like `array()` instead of `[]`, or a long `isset()` ternary that could just be `??`. You'll also see newer things like constructor property promotion, `match`, `str_contains()`, readonly properties, and typed class constants.
+It looks for anything that newer PHP has a better way to write, all the way from PHP 5.2 up to 8.6, the latest release. So you'll see old stuff like `array()` instead of `[]`, or a long `isset()` ternary that could just be `??`. You'll also see newer things like constructor property promotion, `match`, `str_contains()`, readonly properties, and typed class constants.
 
 The label on each suggestion is the PHP version that introduced the feature. If your plugin requires PHP 7.4, anything labeled 7.4 or lower is something you can use today.
+
+WordPress recommends PHP 8.3, so anything that needs 8.4 or newer gets marked `(above recommended)`, with a note under the summary. Those are fine to use if your plugin already requires that version. Most plugins don't yet.
 
 When the same suggestion shows up a bunch of times in one file, you get one line with the line numbers listed, so a file full of `array()` calls doesn't bury everything else.
 
@@ -28,10 +30,17 @@ includes/class-settings.php
   [8.1] Line 4  Make property readonly
   [8.0] Line 13  Replace switch with match
 
+includes/newest-php.php
+  [8.4] Line 5  Use array_find()  (above recommended)
+  [8.5] Line 17  Use array_first() or array_last()  (above recommended)
+  [8.6] Line 21  Use clamp()  (above recommended)
+
 sample-plugin.php
   [8.0] Line 8  Use str_contains()
 
-Summary: 9 suggestions (2 need PHP 5.4, 1 needs PHP 7.0, 1 needs PHP 7.4, 3 need PHP 8.0, 1 needs PHP 8.1, 1 needs PHP 8.3)
+Summary: 12 suggestions (2 need PHP 5.4, 1 needs PHP 7.0, 1 needs PHP 7.4, 3 need PHP 8.0, 1 needs PHP 8.1, 1 needs PHP 8.3, 1 needs PHP 8.4, 1 needs PHP 8.5, 1 needs PHP 8.6)
+
+3 suggestions are marked (above recommended). They need a newer PHP than 8.3, the version WordPress recommends, so only use them if your plugin requires that version.
 ```
 
 ## Run it locally

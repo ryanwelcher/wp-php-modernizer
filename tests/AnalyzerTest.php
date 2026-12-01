@@ -35,6 +35,9 @@ final class AnalyzerTest extends TestCase
             ['includes/class-legacy-syntax.php', 'LongArrayToShortArrayRector', '5.4'],
             ['includes/class-legacy-syntax.php', 'TernaryToNullCoalescingRector', '7.0'],
             ['includes/class-legacy-syntax.php', 'ClosureToArrowFunctionRector', '7.4'],
+            ['includes/newest-php.php', 'ForeachToArrayFindRector', '8.4'],
+            ['includes/newest-php.php', 'ArrayFirstLastRector', '8.5'],
+            ['includes/newest-php.php', 'MinMaxToClampRector', '8.6'],
         ] as [$file, $rule, $version]) {
             $found = $this->find($file, $rule);
             self::assertNotSame([], $found, "$rule in $file");
