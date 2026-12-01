@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+namespace WpPhpModernizer;
+
+final class RuleDescriptions
+{
+    private const DESCRIPTIONS = [
+        'ClassPropertyAssignToConstructorPromotionRector' => 'Use constructor property promotion',
+        'ChangeSwitchToMatchRector' => 'Replace switch with match',
+        'StrContainsRector' => 'Use str_contains()',
+        'StrStartsWithRector' => 'Use str_starts_with()',
+        'StrEndsWithRector' => 'Use str_ends_with()',
+        'TernaryToNullsafeCoalesceRector' => 'Use the nullsafe operator (?->)',
+        'GetDebugTypeRector' => 'Use get_debug_type()',
+        'ClassOnObjectRector' => 'Use $object::class',
+        'ClassOnThisVariableObjectRector' => 'Use static::class',
+        'StringableForToStringRector' => 'Implement Stringable for __toString()',
+        'RemoveUnusedVariableInCatchRector' => 'Drop the unused catch variable',
+        'AnnotationToAttributeRector' => 'Replace annotation with an attribute',
+        'NullCoalescingOperatorRector' => 'Use the ??= operator',
+        'ClosureToArrowFunctionRector' => 'Use an arrow function',
+        'ReadOnlyPropertyRector' => 'Make property readonly',
+        'ArrayToFirstClassCallableRector' => 'Use first-class callable syntax',
+        'NullToStrictStringFuncCallArgRector' => 'Avoid passing null to a string parameter',
+        'ReadOnlyClassRector' => 'Make class readonly',
+        'VariableInStringInterpolationFixerRector' => 'Use {$var} in string interpolation',
+        'Utf8DecodeEncodeToMbConvertEncodingRector' => 'Use mb_convert_encoding()',
+        'AddTypeToConstRector' => 'Add types to class constants',
+        'JsonValidateRector' => 'Use json_validate()',
+        'AddOverrideAttributeToOverriddenMethodsRector' => 'Add the #[\Override] attribute',
+        'DynamicClassConstFetchRector' => 'Use dynamic class constant fetch',
+    ];
+
+    public static function describe(string $ruleClass): string
+    {
+        $short = substr($ruleClass, (int) strrpos('\\' . $ruleClass, '\\'));
+
+        if (isset(self::DESCRIPTIONS[$short])) {
+            return self::DESCRIPTIONS[$short];
+        }
+
+        $base = preg_replace('/Rector$/', '', $short);
+        $words = strtolower((string) preg_replace('/(?<!^)[A-Z]/', ' $0', $base));
+
+        return ucfirst($words);
+    }
+}
