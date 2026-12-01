@@ -27,7 +27,7 @@ final class CliTest extends TestCase
 
         self::assertSame(0, $code);
         self::assertStringContainsString('includes/class-settings.php', $out);
-        self::assertMatchesRegularExpression('/^Summary: \d+ suggestions \(\d+ need PHP 8\.1, \d+ need PHP 8\.3\)$/m', $out);
+        self::assertMatchesRegularExpression('/^Summary: \d+ suggestions \((\d+ needs? PHP \d\.\d(, )?)+\)$/m', $out);
         self::assertStringContainsString('Could not analyze: includes/broken.php', $out);
     }
 

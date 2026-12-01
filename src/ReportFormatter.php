@@ -6,6 +6,8 @@ namespace WpPhpModernizer;
 
 final class ReportFormatter
 {
+    private const MAX_LINES_SHOWN = 5;
+
     /**
      * @param list<Suggestion> $suggestions
      * @param list<string>     $unanalyzed Relative paths Rector could not parse.
@@ -19,27 +21,28 @@ final class ReportFormatter
         } else {
             $byFile = [];
             foreach ($suggestions as $suggestion) {
-                $byFile[$suggestion->file][] = $suggestion;
+                $byFile[$suggestion->file][$suggestion->rule][] = $suggestion;
             }
             ksort($byFile, SORT_STRING);
 
-            foreach ($byFile as $file => $items) {
-                usort($items, static fn (Suggestion $a, Suggestion $b): int => [$a->line, $a->version] <=> [$b->line, $b->version]);
-
-                $lines = [$file];
-                foreach ($items as $item) {
-                    $lines[] = sprintf('  [%s] Line %d  %s', $item->version, $item->line, RuleDescriptions::describe($item->rule));
+            foreach ($byFile as $file => $rules) {
+                // One entry per rule, ordered by the rule's first line.
+                $entries = [];
+                foreach ($rules as $rule => $items) {
+                    $lines = array_values(array_unique(array_map(static fn (Suggestion $s): int => $s->line, $items)));
+                    sort($lines);
+                    $entries[] = ['rule' => $rule, 'version' => $items[0]->version, 'lines' => $lines];
                 }
-                $blocks[] = implode("\n", $lines);
+                usort($entries, static fn (array $a, array $b): int => [$a['lines'][0], $a['rule']] <=> [$b['lines'][0], $b['rule']]);
+
+                $out = [$file];
+                foreach ($entries as $entry) {
+                    $out[] = sprintf('  [%s] %s  %s', $entry['version'], self::lineList($entry['lines']), RuleDescriptions::describe($entry['rule']));
+                }
+                $blocks[] = implode("\n", $out);
             }
 
-            $counts = array_count_values(array_map(static fn (Suggestion $s): string => $s->version, $suggestions));
-            $blocks[] = sprintf(
-                'Summary: %d suggestions (%d need PHP 8.1, %d need PHP 8.3)',
-                count($suggestions),
-                $counts['8.1'] ?? 0,
-                $counts['8.3'] ?? 0,
-            );
+            $blocks[] = self::summary($suggestions);
         }
 
         if ($unanalyzed !== []) {
@@ -47,5 +50,34 @@ final class ReportFormatter
         }
 
         return implode("\n\n", $blocks) . "\n";
+    }
+
+    /** @param list<int> $lines */
+    private static function lineList(array $lines): string
+    {
+        if (count($lines) === 1) {
+            return 'Line ' . $lines[0];
+        }
+
+        $shown = implode(', ', array_slice($lines, 0, self::MAX_LINES_SHOWN));
+        $more = count($lines) - self::MAX_LINES_SHOWN;
+
+        return 'Lines ' . $shown . ($more > 0 ? " (+{$more} more)" : '');
+    }
+
+    /** @param list<Suggestion> $suggestions */
+    private static function summary(array $suggestions): string
+    {
+        $counts = array_count_values(array_map(static fn (Suggestion $s): string => $s->version, $suggestions));
+        uksort($counts, 'version_compare');
+
+        $parts = [];
+        foreach ($counts as $version => $count) {
+            $parts[] = sprintf('%d %s PHP %s', $count, $count === 1 ? 'needs' : 'need', $version);
+        }
+
+        $total = count($suggestions);
+
+        return sprintf('Summary: %d %s (%s)', $total, $total === 1 ? 'suggestion' : 'suggestions', implode(', ', $parts));
     }
 }

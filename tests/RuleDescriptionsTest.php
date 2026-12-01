@@ -15,6 +15,8 @@ final class RuleDescriptionsTest extends TestCase
         self::assertSame('Replace switch with match', RuleDescriptions::describe('Rector\Php80\Rector\Switch_\ChangeSwitchToMatchRector'));
         self::assertSame('Use str_contains()', RuleDescriptions::describe('Rector\Php80\Rector\NotIdentical\StrContainsRector'));
         self::assertSame('Add types to class constants', RuleDescriptions::describe('Rector\Php83\Rector\ClassConst\AddTypeToConstRector'));
+        self::assertSame('Use short array syntax []', RuleDescriptions::describe('Rector\Php54\Rector\Array_\LongArrayToShortArrayRector'));
+        self::assertSame('Use the ?? operator', RuleDescriptions::describe('Rector\Php70\Rector\Ternary\TernaryToNullCoalescingRector'));
         self::assertSame('Make property readonly', RuleDescriptions::describe('Rector\Php81\Rector\Property\ReadOnlyPropertyRector'));
     }
 

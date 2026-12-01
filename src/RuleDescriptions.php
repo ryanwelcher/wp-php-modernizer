@@ -7,6 +7,10 @@ namespace WpPhpModernizer;
 final class RuleDescriptions
 {
     private const DESCRIPTIONS = [
+        'LongArrayToShortArrayRector' => 'Use short array syntax []',
+        'TernaryToNullCoalescingRector' => 'Use the ?? operator',
+        'IfIssetToCoalescingRector' => 'Use the ?? operator',
+        'ListToArrayDestructRector' => 'Use [] destructuring instead of list()',
         'ClassPropertyAssignToConstructorPromotionRector' => 'Use constructor property promotion',
         'ChangeSwitchToMatchRector' => 'Replace switch with match',
         'StrContainsRector' => 'Use str_contains()',

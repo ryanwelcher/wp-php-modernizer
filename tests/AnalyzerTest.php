@@ -25,18 +25,29 @@ final class AnalyzerTest extends TestCase
         self::$result = (new Analyzer())->analyze(self::FIXTURE);
     }
 
-    public function test_finds_81_suggestions(): void
+    public function test_labels_each_suggestion_with_the_version_that_introduced_it(): void
     {
         foreach ([
-            ['includes/class-settings.php', 'ClassPropertyAssignToConstructorPromotionRector'],
-            ['includes/class-settings.php', 'ChangeSwitchToMatchRector'],
-            ['sample-plugin.php', 'StrContainsRector'],
-        ] as [$file, $rule]) {
+            ['includes/class-settings.php', 'ClassPropertyAssignToConstructorPromotionRector', '8.0'],
+            ['includes/class-settings.php', 'ChangeSwitchToMatchRector', '8.0'],
+            ['includes/class-settings.php', 'ReadOnlyPropertyRector', '8.1'],
+            ['sample-plugin.php', 'StrContainsRector', '8.0'],
+            ['includes/class-legacy-syntax.php', 'LongArrayToShortArrayRector', '5.4'],
+            ['includes/class-legacy-syntax.php', 'TernaryToNullCoalescingRector', '7.0'],
+            ['includes/class-legacy-syntax.php', 'ClosureToArrowFunctionRector', '7.4'],
+        ] as [$file, $rule, $version]) {
             $found = $this->find($file, $rule);
             self::assertNotSame([], $found, "$rule in $file");
-            self::assertSame('8.1', $found[0]->version);
+            self::assertSame($version, $found[0]->version, $rule);
             self::assertGreaterThan(0, $found[0]->line);
         }
+    }
+
+    public function test_every_short_array_is_reported(): void
+    {
+        $lines = array_map(static fn (Suggestion $s): int => $s->line, $this->find('includes/class-legacy-syntax.php', 'LongArrayToShortArrayRector'));
+
+        self::assertSame([5, 9], $lines);
     }
 
     public function test_finds_83_suggestion(): void
@@ -97,14 +108,10 @@ final class AnalyzerTest extends TestCase
         $result = (new Analyzer($runner))->analyze($dir);
         exec('rm -rf ' . escapeshellarg($dir));
 
-        // Two full runs plus one --only run per rule (3 rules), regardless of file count.
-        self::assertSame(5, $runner->runs);
+        // One full run plus one --only run per rule, regardless of file count.
+        $rules = array_unique(array_map(static fn (Suggestion $s): string => $s->rule, $result->suggestions));
+        self::assertSame(1 + count($rules), $runner->runs);
         self::assertCount(3, array_filter($result->suggestions, static fn (Suggestion $s): bool => str_ends_with($s->rule, '\\ChangeSwitchToMatchRector')));
-    }
-
-    public function test_only_suggests_php_80_and_newer_features(): void
-    {
-        self::assertSame([], $this->suggestionsFor('includes/class-legacy-syntax.php'));
     }
 
     public function test_skips_build_and_tests_folders(): void

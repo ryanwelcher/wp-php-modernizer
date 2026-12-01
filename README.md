@@ -4,14 +4,11 @@ Point this at your WordPress plugin and it tells you where newer PHP features wo
 
 It only reports. It never changes your files.
 
-Right now it checks your code against PHP 8.1 and PHP 8.3.
+It looks for anything that newer PHP has a better way to write, all the way from PHP 5.2 up to 8.3. So you'll see old stuff like `array()` instead of `[]`, or a long `isset()` ternary that could just be `??`. You'll also see newer things like constructor property promotion, `match`, `str_contains()`, readonly properties, and typed class constants.
 
-- **PHP 8.1** gets you constructor property promotion, `match`, `str_contains()`, the nullsafe operator, readonly properties, enums, and more.
-- **PHP 8.3** adds typed class constants, readonly classes, `json_validate()`, and a few others.
+The label on each suggestion is the PHP version that introduced the feature. If your plugin requires PHP 7.4, anything labeled 7.4 or lower is something you can use today.
 
-It only looks at features from PHP 8.0 on, so you won't get older style suggestions like switching `array()` to `[]`.
-
-You'll usually see fewer 8.3 suggestions. PHP 8.2 and 8.3 didn't add as much new syntax as 8.0 and 8.1 did.
+When the same suggestion shows up a bunch of times in one file, you get one line with the line numbers listed, so a file full of `array()` calls doesn't bury everything else.
 
 Under the hood it runs [Rector](https://getrector.com) in dry-run mode with the WordPress stubs loaded, so Rector knows about core classes like `WP_Widget`. That means it won't suggest changing a method signature that has to match core.
 
@@ -21,15 +18,20 @@ Under the hood it runs [Rector](https://getrector.com) in dry-run mode with the 
 includes/class-constants.php
   [8.3] Line 4  Add types to class constants
 
+includes/class-legacy-syntax.php
+  [5.4] Lines 5, 9  Use short array syntax []
+  [7.4] Line 6  Use an arrow function
+  [7.0] Line 7  Use the ?? operator
+
 includes/class-settings.php
-  [8.1] Line 4  Use constructor property promotion
+  [8.0] Line 4  Use constructor property promotion
   [8.1] Line 4  Make property readonly
-  [8.1] Line 13  Replace switch with match
+  [8.0] Line 13  Replace switch with match
 
 sample-plugin.php
-  [8.1] Line 8  Use str_contains()
+  [8.0] Line 8  Use str_contains()
 
-Summary: 5 suggestions (4 need PHP 8.1, 1 need PHP 8.3)
+Summary: 9 suggestions (2 need PHP 5.4, 1 needs PHP 7.0, 1 needs PHP 7.4, 3 need PHP 8.0, 1 needs PHP 8.1, 1 needs PHP 8.3)
 ```
 
 ## Run it locally

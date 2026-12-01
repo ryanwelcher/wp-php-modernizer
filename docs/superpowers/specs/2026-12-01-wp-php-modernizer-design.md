@@ -2,6 +2,8 @@
 
 Approved 2026-12-01.
 
+**Revised 2026-12-01 after testing on advanced-query-loop:** the tool now covers every PHP-version rule set from 5.2 to 8.3. Each suggestion is labeled with the version that introduced the feature (for example `[5.4]` or `[8.0]`). A rule that repeats in one file is shown on one line with its line numbers. `build/` and `tests/` are skipped. Rules that are not tied to a PHP version, such as type declarations, are still out of scope. Where this note and the text below disagree, this note wins.
+
 ## Intent
 
 Plugin authors point the tool at their own plugin and get a list of places where newer PHP features would improve the code. Every suggestion carries the PHP version it needs, so authors can see what they can adopt at the versions WordPress supports. The tool reports only and never changes files.

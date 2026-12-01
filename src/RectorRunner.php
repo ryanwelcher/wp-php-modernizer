@@ -31,6 +31,7 @@ class RectorRunner
 
         $env = getenv();
         $env['WP_PHP_MODERNIZER_TARGET'] = $pluginPath;
+        $env['WP_PHP_MODERNIZER_SETS'] = implode(',', RuleVersions::setNames());
 
         $process = proc_open($command, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, dirname(__DIR__), $env);
         if (! is_resource($process)) {
