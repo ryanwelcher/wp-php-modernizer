@@ -384,8 +384,8 @@ final class RuleDescriptions
             'url' => self::MANUAL . 'language.operators.comparison.php#language.operators.comparison.ternary',
         ],
         'RenameCastRector' => [
-            'label' => 'Use (float) instead of (real)',
-            'why' => 'The `(real)` cast was an old alias for `(float)`. It was deprecated in PHP 7.4 and removed in PHP 8.0.',
+            'label' => 'Use the short cast name',
+            'why' => 'PHP had long aliases for some casts: `(real)`, `(integer)`, `(boolean)` and `(double)`. `(real)` was removed in PHP 8.0 and PHP 8.5 deprecates the rest, so `(float)`, `(int)` and `(bool)` are the names that keep working.',
             'url' => self::MANUAL . 'language.types.type-juggling.php',
         ],
 
@@ -493,30 +493,253 @@ final class RuleDescriptions
 
         // PHP 8.1 and newer
         'AnnotationToAttributeRector' => ['label' => 'Replace annotation with an attribute'],
-        'ReadOnlyPropertyRector' => ['label' => 'Make property readonly'],
-        'ArrayToFirstClassCallableRector' => ['label' => 'Use first-class callable syntax'],
-        'FunctionFirstClassCallableRector' => ['label' => 'Use first-class callable syntax'],
-        'ClosureFromCallableToFirstClassCallableRector' => ['label' => 'Use first-class callable syntax'],
-        'ClosureDelegatingCallToFirstClassCallableRector' => ['label' => 'Use first-class callable syntax'],
-        'ArrowFunctionDelegatingCallToFirstClassCallableRector' => ['label' => 'Use first-class callable syntax'],
         'NullToStrictStringFuncCallArgRector' => ['label' => 'Avoid passing null to a string parameter'],
-        'ReadOnlyClassRector' => ['label' => 'Make class readonly'],
-        'VariableInStringInterpolationFixerRector' => ['label' => 'Use {$var} in string interpolation'],
-        'Utf8DecodeEncodeToMbConvertEncodingRector' => ['label' => 'Use mb_convert_encoding()'],
-        'AddTypeToConstRector' => ['label' => 'Add types to class constants'],
-        'JsonValidateRector' => ['label' => 'Use json_validate()'],
         'AddOverrideAttributeToOverriddenMethodsRector' => ['label' => 'Add the #[\Override] attribute'],
-        'DynamicClassConstFetchRector' => ['label' => 'Use dynamic class constant fetch'],
-        'ForeachToArrayFindRector' => ['label' => 'Use array_find()'],
-        'ForeachToArrayFindKeyRector' => ['label' => 'Use array_find_key()'],
-        'ForeachToArrayAnyRector' => ['label' => 'Use array_any()'],
-        'ForeachToArrayAllRector' => ['label' => 'Use array_all()'],
-        'NewMethodCallWithoutParenthesesRector' => ['label' => 'Drop the parentheses around new'],
-        'ExplicitNullableParamTypeRector' => ['label' => 'Make the nullable parameter type explicit'],
-        'ArrayFirstLastRector' => ['label' => 'Use array_first() or array_last()'],
-        'AddOverrideAttributeToOverriddenPropertiesRector' => ['label' => 'Add the #[\\Override] attribute'],
-        'MinMaxToClampRector' => ['label' => 'Use clamp()'],
-        'ConstructorReadonlyAssignToDefaultRector' => ['label' => 'Use a default value on the readonly property'],
+        'ArrowFunctionDelegatingCallToFirstClassCallableRector' => [
+            'label' => 'Use first-class callable syntax',
+            'why' => 'An arrow function that only passes its arguments to another function can be written as `foo(...)`. It is shorter, and it keeps the target\'s own parameter types. This is never suggested for `add_action()` or `add_filter()`, because a callback written this way can\'t be removed later.',
+            'url' => self::MANUAL . 'functions.first_class_callable_syntax.php',
+        ],
+        'ClosureDelegatingCallToFirstClassCallableRector' => [
+            'label' => 'Use first-class callable syntax',
+            'why' => 'A closure that only passes its arguments to another function can be written as `foo(...)`. It is shorter, and it keeps the target\'s own parameter types. This is never suggested for `add_action()` or `add_filter()`, because a callback written this way can\'t be removed later.',
+            'url' => self::MANUAL . 'functions.first_class_callable_syntax.php',
+        ],
+        'ClosureFromCallableToFirstClassCallableRector' => [
+            'label' => 'Use first-class callable syntax',
+            'why' => '`$object->method(...)` creates the same closure as `Closure::fromCallable()`. Your editor can follow it to the method, which it can\'t do with a method name in a string.',
+            'url' => self::MANUAL . 'functions.first_class_callable_syntax.php',
+        ],
+        'FunctionFirstClassCallableRector' => [
+            'label' => 'Use first-class callable syntax',
+            'why' => '`strtoupper(...)` passes the function itself instead of its name as a string. Your editor can follow it, and a typo becomes an error right away instead of when the callback runs. This is never suggested for `add_action()` or `add_filter()`, because a callback written this way can\'t be removed later.',
+            'url' => self::MANUAL . 'functions.first_class_callable_syntax.php',
+        ],
+        'ArrayToFirstClassCallableRector' => [
+            'label' => 'Use first-class callable syntax',
+            'why' => '`$this->method(...)` passes the method itself instead of an array with its name in a string. Your editor can follow it, and a typo becomes an error right away. This is never suggested for `add_action()` or `add_filter()`, because a callback written this way can\'t be removed later.',
+            'url' => self::MANUAL . 'functions.first_class_callable_syntax.php',
+        ],
+        'MyCLabsClassToEnumRector' => [
+            'label' => 'Use a native enum',
+            'why' => 'PHP 8.1 has enums built in, so this class no longer needs the myclabs/php-enum library. A native enum is checked by PHP itself and works with `match` and type declarations.',
+            'url' => self::MANUAL . 'language.enumerations.php',
+        ],
+        'SpatieEnumClassToEnumRector' => [
+            'label' => 'Use a native enum',
+            'why' => 'PHP 8.1 has enums built in, so this class no longer needs the spatie/enum library. A native enum is checked by PHP itself and works with `match` and type declarations.',
+            'url' => self::MANUAL . 'language.enumerations.php',
+        ],
+        'NullToStrictIntPregSlitFuncCallLimitArgRector' => [
+            'label' => 'Pass -1 as the preg_split() limit',
+            'why' => 'Passing null to a built-in function that expects an int is deprecated in PHP 8.1. For `preg_split()`, `-1` is the value that means no limit, which is what null was doing.',
+            'url' => self::MANUAL . 'function.preg-split.php',
+        ],
+        'MyCLabsMethodCallToEnumConstRector' => [
+            'label' => 'Use the enum case directly',
+            'why' => 'With a native enum, each case is a constant like `Status::Draft`, with `->name` and `->value` properties. The library\'s static method calls are no longer needed.',
+            'url' => self::MANUAL . 'language.enumerations.php',
+        ],
+        'RemoveReflectionSetAccessibleCallsRector' => [
+            'label' => 'Remove the setAccessible() call',
+            'why' => 'Since PHP 8.1, Reflection can read private and protected members without `setAccessible( true )`, so the call does nothing. PHP 8.5 deprecates it.',
+            'url' => self::MANUAL . 'reflectionproperty.setaccessible.php',
+        ],
+        'SpatieEnumMethodCallToEnumConstRector' => [
+            'label' => 'Use the enum case directly',
+            'why' => 'With a native enum, each case is a constant like `Status::Draft`, with `->name` and `->value` properties. The library\'s static method calls are no longer needed.',
+            'url' => self::MANUAL . 'language.enumerations.php',
+        ],
+        'MyCLabsConstructorCallToEnumFromRector' => [
+            'label' => 'Use Enum::from()',
+            'why' => 'A native enum can\'t be created with `new`. `Enum::from()` returns the case for a value and throws an error when the value doesn\'t match any case.',
+            'url' => self::MANUAL . 'language.enumerations.backed.php',
+        ],
+        'ReadOnlyPropertyRector' => [
+            'label' => 'Make property readonly',
+            'why' => 'A `readonly` property can be set once and never changed after that. PHP enforces it, so you can trust the value stays what the constructor set.',
+            'url' => self::MANUAL . 'language.oop5.properties.php#language.oop5.properties.readonly-properties',
+        ],
+        'ReturnNeverTypeRector' => [
+            'label' => 'Add the never return type',
+            'why' => 'This method always throws or exits, so it never returns. The `never` type says so, and PHP and your editor can warn about code after the call that can never run.',
+            'url' => self::MANUAL . 'language.types.never.php',
+        ],
+        'ReadOnlyClassRector' => [
+            'label' => 'Make class readonly',
+            'why' => 'When every property in a class is readonly, PHP 8.2 lets you mark the class itself `readonly` instead. Each property stays readonly, and any new one you add is readonly too.',
+            'url' => self::MANUAL . 'language.oop5.basic.php#language.oop5.basic.class.readonly',
+        ],
+        'VariableInStringInterpolationFixerRector' => [
+            'label' => 'Use {$var} in string interpolation',
+            'why' => 'The `${var}` form inside a string is deprecated in PHP 8.2. `{$var}` does the same thing and also works for properties and array items.',
+            'url' => self::MANUAL . 'language.types.string.php#language.types.string.parsing',
+        ],
+        'Utf8DecodeEncodeToMbConvertEncodingRector' => [
+            'label' => 'Use mb_convert_encoding()',
+            'why' => '`utf8_encode()` and `utf8_decode()` are deprecated in PHP 8.2. Their names suggest they handle any encoding, but they only convert to and from ISO-8859-1. `mb_convert_encoding()` names both encodings so you can see what happens.',
+            'url' => self::MANUAL . 'function.mb-convert-encoding.php',
+        ],
+        'FilesystemIteratorSkipDotsRector' => [
+            'label' => 'Add FilesystemIterator::SKIP_DOTS',
+            'why' => 'Before PHP 8.2, `FilesystemIterator` always skipped the `.` and `..` entries. Now it only does that when you pass `SKIP_DOTS`, so adding the flag keeps the old behavior.',
+            'url' => self::MANUAL . 'class.filesystemiterator.php',
+        ],
+        'JsonValidateRector' => [
+            'label' => 'Use json_validate()',
+            'why' => '`json_validate()` checks whether a string is valid JSON without building the decoded data. It reads better and uses less memory than decoding and then checking `json_last_error()`.',
+            'url' => self::MANUAL . 'function.json-validate.php',
+        ],
+        'ReadOnlyAnonymousClassRector' => [
+            'label' => 'Make the anonymous class readonly',
+            'why' => 'Since PHP 8.3, an anonymous class can be marked `readonly` like a named one. When every property is readonly already, that says it once for the whole class.',
+            'url' => self::MANUAL . 'language.oop5.anonymous.php',
+        ],
+        'AddTypeToConstRector' => [
+            'label' => 'Add types to class constants',
+            'why' => 'Since PHP 8.3, class constants can declare a type. A child class or interface that overrides the constant then has to keep that type, so the value can\'t quietly change shape.',
+            'url' => self::MANUAL . 'language.oop5.constants.php',
+        ],
+        'CombineHostPortLdapUriRector' => [
+            'label' => 'Put the port in the LDAP URI',
+            'why' => 'Calling `ldap_connect()` with a separate host and port is deprecated in PHP 8.3. A single URI like `ldap://example.com:389` does the same thing.',
+            'url' => self::MANUAL . 'function.ldap-connect.php',
+        ],
+        'DynamicClassConstFetchRector' => [
+            'label' => 'Use dynamic class constant fetch',
+            'why' => 'Since PHP 8.3 you can read a class constant by a name in a variable with `Foo::{$name}`. It replaces building a string for `constant()`, and your editor can tell which class you mean.',
+            'url' => self::MANUAL . 'language.oop5.constants.php',
+        ],
+        'RemoveGetClassGetParentClassNoArgsRector' => [
+            'label' => 'Use self::class or parent::class',
+            'why' => 'Calling `get_class()` or `get_parent_class()` with no arguments is deprecated in PHP 8.3. `self::class` and `parent::class` give the same names.',
+            'url' => self::MANUAL . 'function.get-class.php',
+        ],
+        'ForeachToArrayAllRector' => [
+            'label' => 'Use array_all()',
+            'why' => '`array_all()` returns true when every item passes your check. It replaces a loop with a flag and a `break`, so the intent is in the function name.',
+            'url' => self::MANUAL . 'function.array-all.php',
+        ],
+        'ForeachToArrayAnyRector' => [
+            'label' => 'Use array_any()',
+            'why' => '`array_any()` returns true as soon as one item passes your check. It replaces a loop with a flag and a `break`, so the intent is in the function name.',
+            'url' => self::MANUAL . 'function.array-any.php',
+        ],
+        'ForeachToArrayFindKeyRector' => [
+            'label' => 'Use array_find_key()',
+            'why' => '`array_find_key()` returns the key of the first item that passes your check, or null if none does. It replaces a loop that stores the key and breaks.',
+            'url' => self::MANUAL . 'function.array-find-key.php',
+        ],
+        'ForeachToArrayFindRector' => [
+            'label' => 'Use array_find()',
+            'why' => '`array_find()` returns the first item that passes your check, or null if none does. It replaces a loop that stores the match and breaks.',
+            'url' => self::MANUAL . 'function.array-find.php',
+        ],
+        'AddEscapeArgumentRector' => [
+            'label' => 'Pass the escape argument',
+            'why' => 'PHP 8.4 deprecates calling the CSV functions without the `escape` argument, because its default is likely to change. Passing it keeps today\'s behavior no matter what the default becomes.',
+            'url' => self::MANUAL . 'function.str-getcsv.php',
+        ],
+        'RoundingModeEnumRector' => [
+            'label' => 'Use the RoundingMode enum',
+            'why' => 'Since PHP 8.4, `round()` accepts a `RoundingMode` enum, like `RoundingMode::HalfAwayFromZero`, instead of a `PHP_ROUND_*` constant. The names say how each mode rounds, and PHP rejects a value that isn\'t a mode.',
+            'url' => self::MANUAL . 'enum.roundingmode.php',
+        ],
+        'NewMethodCallWithoutParenthesesRector' => [
+            'label' => 'Drop the parentheses around new',
+            'why' => 'Since PHP 8.4 you can call a method right on `new Foo()` without wrapping it in parentheses. The WordPress Coding Standards ask for the parentheses, which is why you only see this with `--ignore-wpcs`.',
+            'url' => self::MANUAL . 'language.oop5.basic.php#language.oop5.basic.new',
+        ],
+        'ExplicitNullableParamTypeRector' => [
+            'label' => 'Make the nullable parameter type explicit',
+            'why' => 'A parameter like `string $name = null` quietly accepts null even though the type says string. PHP 8.4 deprecates that, and `?string` says it out loud.',
+            'url' => self::MANUAL . 'language.types.declarations.php#language.types.declarations.nullable',
+        ],
+        'ArrayFirstLastRector' => [
+            'label' => 'Use array_first() or array_last()',
+            'why' => '`array_first()` and `array_last()` return the first or last value in one call. They replace looking up the key first, or copying the array with `array_values()`.',
+            'url' => self::MANUAL . 'function.array-first.php',
+        ],
+        'SleepToSerializeRector' => [
+            'label' => 'Use __serialize() instead of __sleep()',
+            'why' => '`__sleep()` is deprecated in PHP 8.5. `__serialize()` returns the data to store as an array, which gives you full control and works with private properties of parent classes.',
+            'url' => self::MANUAL . 'language.oop5.magic.php#object.serialize',
+        ],
+        'WakeupToUnserializeRector' => [
+            'label' => 'Use __unserialize() instead of __wakeup()',
+            'why' => '`__wakeup()` is deprecated in PHP 8.5. `__unserialize()` receives the stored data as an array, so you rebuild the object from it directly.',
+            'url' => self::MANUAL . 'language.oop5.magic.php#object.unserialize',
+        ],
+        'NullDebugInfoReturnRector' => [
+            'label' => 'Return an array from __debugInfo()',
+            'why' => '`__debugInfo()` should return an array, and returning null is deprecated in PHP 8.5. An empty array shows the same nothing in `var_dump()`.',
+            'url' => self::MANUAL . 'language.oop5.magic.php#object.debuginfo',
+        ],
+        'ArrayKeyExistsNullToEmptyStringRector' => [
+            'label' => "Use '' instead of null as the key",
+            'why' => 'PHP has always stored a null array key as an empty string. Passing null to `array_key_exists()` is deprecated in PHP 8.5, and `\'\'` is the key it was looking for anyway.',
+            'url' => self::MANUAL . 'function.array-key-exists.php',
+        ],
+        'ChrArgModuloRector' => [
+            'label' => 'Keep the chr() value between 0 and 255',
+            'why' => '`chr()` wraps numbers outside 0 to 255 around, and passing them is deprecated in PHP 8.5. Taking `% 256` makes that wrap visible and keeps the same result.',
+            'url' => self::MANUAL . 'function.chr.php',
+        ],
+        'OrdSingleByteRector' => [
+            'label' => 'Pass ord() a single character',
+            'why' => '`ord()` only reads the first byte of a string, and passing a longer string is deprecated in PHP 8.5. Passing the first character says what it actually reads.',
+            'url' => self::MANUAL . 'function.ord.php',
+        ],
+        'RemoveFinfoBufferContextArgRector' => [
+            'label' => 'Remove the context argument',
+            'why' => '`finfo_buffer()` never used its context argument, and PHP 8.5 deprecates passing it. Leaving it out changes nothing.',
+            'url' => self::MANUAL . 'function.finfo-buffer.php',
+        ],
+        'AddOverrideAttributeToOverriddenPropertiesRector' => [
+            'label' => 'Add the #[\Override] attribute',
+            'why' => 'Since PHP 8.5, `#[\Override]` can mark a property that overrides one in a parent class. If the parent property is renamed or removed, PHP raises an error instead of the child quietly keeping a property nothing uses.',
+            'url' => self::MANUAL . 'class.override.php',
+        ],
+        'ShellExecFunctionCallOverBackticksRector' => [
+            'label' => 'Use shell_exec() instead of backticks',
+            'why' => 'Backticks run a shell command, which is easy to miss when reading code. PHP 8.5 deprecates them, and `shell_exec()` does the same thing with a name you can search for.',
+            'url' => self::MANUAL . 'function.shell-exec.php',
+        ],
+        'ColonAfterSwitchCaseRector' => [
+            'label' => 'Use a colon after case',
+            'why' => 'PHP has accepted a semicolon after `case`, but nobody expects it there. PHP 8.5 deprecates it, and a colon is what every other `case` uses.',
+            'url' => self::MANUAL . 'control-structures.switch.php',
+        ],
+        'RemoveFuncCallRector' => [
+            'label' => 'Remove the call that no longer does anything',
+            'why' => 'A newer PHP made this function do nothing and deprecated it. For example, PHP 8.0 frees cURL handles and images on its own, so `curl_close()` and `imagedestroy()` have nothing left to do.',
+            'url' => self::MANUAL . 'appendices.php',
+        ],
+        'RenameClassConstFetchRector' => [
+            'label' => 'Use the renamed constant',
+            'why' => 'A newer PHP moved or renamed this class constant, and the old name is deprecated or gone. The new constant has the same value.',
+            'url' => self::MANUAL . 'appendices.php',
+        ],
+        'RenameConstantRector' => [
+            'label' => 'Use the renamed constant',
+            'why' => 'A newer PHP renamed or replaced this constant, and the old name is deprecated or gone. The new name works the same way.',
+            'url' => self::MANUAL . 'appendices.php',
+        ],
+        'RenameMethodRector' => [
+            'label' => 'Use the renamed method',
+            'why' => 'A newer PHP renamed or replaced this method, and the old name is deprecated or gone. The new name does the same job.',
+            'url' => self::MANUAL . 'appendices.php',
+        ],
+        'ConstructorReadonlyAssignToDefaultRector' => [
+            'label' => 'Use a default value on the readonly property',
+            'why' => 'Since PHP 8.6, a readonly property can have a default value. When the constructor always sets the same value, putting it on the property shows it where the property is declared.',
+            'url' => self::MANUAL . 'language.oop5.properties.php#language.oop5.properties.readonly-properties',
+        ],
+        'MinMaxToClampRector' => [
+            'label' => 'Use clamp()',
+            'why' => '`clamp( $value, 0, 100 )` keeps a value inside a range. It reads in the order you think about it, instead of nesting `min()` inside `max()`.',
+            'url' => self::MANUAL . 'function.clamp.php',
+        ],
     ];
 
     public static function describe(string $ruleClass): string
