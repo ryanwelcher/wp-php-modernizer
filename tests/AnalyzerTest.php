@@ -9,6 +9,7 @@ use WpPhpModernizer\AnalysisResult;
 use WpPhpModernizer\Analyzer;
 use WpPhpModernizer\RectorRunner;
 use WpPhpModernizer\Suggestion;
+use WpPhpModernizer\WpcsConflicts;
 
 final class AnalyzerTest extends TestCase
 {
@@ -32,7 +33,6 @@ final class AnalyzerTest extends TestCase
             ['includes/class-settings.php', 'ChangeSwitchToMatchRector', '8.0'],
             ['includes/class-settings.php', 'ReadOnlyPropertyRector', '8.1'],
             ['sample-plugin.php', 'StrContainsRector', '8.0'],
-            ['includes/class-legacy-syntax.php', 'LongArrayToShortArrayRector', '5.4'],
             ['includes/class-legacy-syntax.php', 'TernaryToNullCoalescingRector', '7.0'],
             ['includes/class-legacy-syntax.php', 'ClosureToArrowFunctionRector', '7.4'],
             ['includes/newest-php.php', 'ForeachToArrayFindRector', '8.4'],
@@ -46,11 +46,26 @@ final class AnalyzerTest extends TestCase
         }
     }
 
-    public function test_every_short_array_is_reported(): void
+    public function test_wpcs_conflicts_are_not_suggested_by_default(): void
     {
-        $lines = array_map(static fn (Suggestion $s): int => $s->line, $this->find('includes/class-legacy-syntax.php', 'LongArrayToShortArrayRector'));
+        $rules = array_map(static fn (Suggestion $s): string => $s->rule, self::$result->suggestions);
 
-        self::assertSame([5, 9], $lines);
+        foreach (WpcsConflicts::RULES as $rule) {
+            self::assertNotContains($rule, $rules);
+        }
+    }
+
+    public function test_ignore_wpcs_brings_conflicts_back(): void
+    {
+        $result = (new Analyzer(new RectorRunner(ignoreWpcs: true)))->analyze(self::FIXTURE);
+        $lines = static fn (string $file, string $rule): array => array_values(array_map(
+            static fn (Suggestion $s): int => $s->line,
+            array_filter($result->suggestions, static fn (Suggestion $s): bool => $s->file === $file && str_ends_with($s->rule, '\\' . $rule)),
+        ));
+
+        self::assertSame([5, 9], $lines('includes/class-legacy-syntax.php', 'LongArrayToShortArrayRector'));
+        self::assertSame([5], $lines('includes/class-wpcs.php', 'TernaryToElvisRector'));
+        self::assertSame([7], $lines('includes/class-wpcs.php', 'NewMethodCallWithoutParenthesesRector'));
     }
 
     public function test_finds_83_suggestion(): void

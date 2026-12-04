@@ -7,8 +7,9 @@ use Rector\Config\RectorConfig;
 
 /**
  * Shared Rector setup: target plugin from the environment, its bundled
- * dependencies (at any depth), build output and tests skipped, and WordPress
- * stubs autoloaded so Rector knows core classes.
+ * dependencies (at any depth), build output and tests skipped, any rules named
+ * in WP_PHP_MODERNIZER_SKIP_RULES skipped, and WordPress stubs autoloaded so
+ * Rector knows core classes.
  *
  * Rector's per-version set files are loaded directly (rather than through
  * withSets() or withPhpSets()) so each rule maps to one PHP version, and
@@ -38,6 +39,7 @@ function wp_php_modernizer_config(array $versions, string $phpVersion): Closure
             $target . '/node_modules',
             $target . '/*/vendor/*',
             $target . '/*/node_modules/*',
+            ...array_filter(explode(',', (string) getenv('WP_PHP_MODERNIZER_SKIP_RULES'))),
         ]);
         $config->autoloadPaths([InstalledVersions::getInstallPath('php-stubs/wordpress-stubs') . '/wordpress-stubs.php']);
     };

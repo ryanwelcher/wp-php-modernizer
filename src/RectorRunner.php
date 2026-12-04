@@ -9,6 +9,11 @@ use RuntimeException;
 
 class RectorRunner
 {
+    /** @param bool $ignoreWpcs Also suggest changes that conflict with the WordPress Coding Standards. */
+    public function __construct(private readonly bool $ignoreWpcs = false)
+    {
+    }
+
     /**
      * Run Rector in dry-run mode and return its decoded JSON report.
      *
@@ -32,6 +37,7 @@ class RectorRunner
         $env = getenv();
         $env['WP_PHP_MODERNIZER_TARGET'] = $pluginPath;
         $env['WP_PHP_MODERNIZER_SETS'] = implode(',', RuleVersions::setNames());
+        $env['WP_PHP_MODERNIZER_SKIP_RULES'] = $this->ignoreWpcs ? '' : implode(',', WpcsConflicts::RULES);
 
         $process = proc_open($command, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, dirname(__DIR__), $env);
         if (! is_resource($process)) {
