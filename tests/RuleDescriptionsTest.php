@@ -12,7 +12,7 @@ use WpPhpModernizer\RuleVersions;
 final class RuleDescriptionsTest extends TestCase
 {
     /** Versions whose rules are fully written. Tasks 4-7 add to this; Task 7 removes the filter. */
-    private const COVERED = ['8.0'];
+    private const COVERED = ['5.2', '5.3', '5.4', '5.5', '5.6', '7.0', '8.0'];
 
     /** @return iterable<string, array{string}> */
     public static function coveredRules(): iterable

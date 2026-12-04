@@ -15,10 +15,184 @@ final class RuleDescriptions
 
     /** @var array<string, array{label: string, why?: string, url?: string}> Keyed by the rule's short class name. */
     private const RULES = [
-        // PHP 5.x and 7.x
-        'LongArrayToShortArrayRector' => ['label' => 'Use short array syntax []'],
-        'TernaryToNullCoalescingRector' => ['label' => 'Use the ?? operator'],
-        'IfIssetToCoalescingRector' => ['label' => 'Use the ?? operator'],
+        // PHP 5.2 to 7.0
+        'VarToPublicPropertyRector' => [
+            'label' => 'Use public instead of var',
+            'why' => '`var` is an old PHP 4 way of declaring a property, and it means the same thing as `public`. Writing `public` says the visibility out loud, the same way every other property in modern code does.',
+            'url' => self::MANUAL . 'language.oop5.visibility.php',
+        ],
+        'ContinueToBreakInSwitchRector' => [
+            'label' => 'Use break instead of continue in switch',
+            'why' => 'Inside a `switch`, `continue` acts like `break`, which surprises most people reading it. PHP 7.3 warns about it, and `break` says what the code actually does.',
+            'url' => self::MANUAL . 'control-structures.continue.php',
+        ],
+        'RemoveFuncCallArgRector' => [
+            'label' => 'Remove the argument the function no longer takes',
+            'why' => "A newer PHP removed or ignores this argument. Leaving it out keeps the call working the same way and avoids a deprecation notice or an error.",
+            'url' => self::MANUAL . 'appendices.php',
+        ],
+        'DirNameFileConstantToDirConstantRector' => [
+            'label' => 'Use __DIR__',
+            'why' => '`__DIR__` is the folder of the current file, the same value as `dirname( __FILE__ )`. PHP works it out at compile time, so there is no function call, and it is shorter to read.',
+            'url' => self::MANUAL . 'language.constants.magic.php',
+        ],
+        'TernaryToElvisRector' => [
+            'label' => 'Use the short ternary ?:',
+            'why' => '`$a ?: $b` returns `$a` when it is truthy and `$b` otherwise, so you only write `$a` once. The WordPress Coding Standards don\'t allow it, which is why you only see this with `--ignore-wpcs`.',
+            'url' => self::MANUAL . 'language.operators.comparison.php#language.operators.comparison.ternary',
+        ],
+        'ReplaceHttpServerVarsByServerRector' => [
+            'label' => 'Use $_SERVER and the other superglobals',
+            'why' => 'The long `$HTTP_*_VARS` arrays were removed in PHP 5.4, so this code gets an undefined variable instead of the request data. The superglobals like `$_SERVER` and `$_GET` hold the same values.',
+            'url' => self::MANUAL . 'language.variables.superglobals.php',
+        ],
+        'ExplicitPublicClassMethodRector' => [
+            'label' => 'Declare the method public',
+            'why' => 'A method with no visibility keyword is public, but the reader has to know that rule. Writing `public` makes it explicit, and the WordPress Coding Standards ask for it.',
+            'url' => self::MANUAL . 'language.oop5.visibility.php',
+        ],
+        'LongArrayToShortArrayRector' => [
+            'label' => 'Use short array syntax []',
+            'why' => '`[]` does the same thing as `array()` with less to type. The WordPress Coding Standards ask for `array()`, which is why you only see this with `--ignore-wpcs`.',
+            'url' => self::MANUAL . 'language.types.array.php',
+        ],
+        'RemoveZeroBreakContinueRector' => [
+            'label' => 'Remove the 0 from break or continue',
+            'why' => 'PHP 5.4 stopped accepting `break 0` and `continue 0`, and they cause a fatal error. A plain `break` or `continue` does what the 0 was meant to do.',
+            'url' => self::MANUAL . 'control-structures.break.php',
+        ],
+        'RemoveReferenceFromCallRector' => [
+            'label' => 'Remove the & from the call',
+            'why' => 'Passing `&$var` when calling a function was removed in PHP 5.4 and is a fatal error. If the function needs a reference, its own definition already asks for one.',
+            'url' => self::MANUAL . 'language.references.pass.php',
+        ],
+        'RenameFunctionRector' => [
+            'label' => 'Use the renamed function',
+            'why' => 'A newer PHP renamed or replaced the function this code calls, and the old name is deprecated or gone. The new name does the same job.',
+            'url' => self::MANUAL . 'appendices.php',
+        ],
+        'ClassConstantToSelfClassRector' => [
+            'label' => 'Use self::class',
+            'why' => '`self::class` gives the same class name as `__CLASS__` with the same `::class` syntax you use everywhere else. Tools that rename classes can follow it, which they can\'t do with a magic constant.',
+            'url' => self::MANUAL . 'language.oop5.basic.php#language.oop5.basic.class.class',
+        ],
+        'StaticToSelfOnFinalClassRector' => [
+            'label' => 'Use self::class in a final class',
+            'why' => 'A final class has no child classes, so `static::class` and `self::class` always give the same name. `self::class` says that plainly.',
+            'url' => self::MANUAL . 'language.oop5.basic.php#language.oop5.basic.class.class',
+        ],
+        'GetCalledClassToSelfClassRector' => [
+            'label' => 'Use self::class',
+            'why' => 'In a final class, `get_called_class()` can only ever return this class. `self::class` gives the same name without a function call.',
+            'url' => self::MANUAL . 'language.oop5.basic.php#language.oop5.basic.class.class',
+        ],
+        'GetCalledClassToStaticClassRector' => [
+            'label' => 'Use static::class',
+            'why' => '`static::class` returns the class the method was called on, the same as `get_called_class()`. It skips the function call and matches the `::class` syntax used everywhere else.',
+            'url' => self::MANUAL . 'language.oop5.late-static-bindings.php',
+        ],
+        'PregReplaceEModifierRector' => [
+            'label' => 'Use preg_replace_callback()',
+            'why' => 'The `/e` modifier ran the replacement as PHP code, which made it easy to inject code. PHP 7.0 removed it, and `preg_replace_callback()` does the same job with a normal function.',
+            'url' => self::MANUAL . 'function.preg-replace-callback.php',
+        ],
+        'StringClassNameToClassConstantRector' => [
+            'label' => 'Use Foo::class instead of a string',
+            'why' => '`Foo::class` gives the full class name, namespace included. Your editor and tools can follow it, and a typo becomes an error you see instead of a string that quietly points nowhere.',
+            'url' => self::MANUAL . 'language.oop5.basic.php#language.oop5.basic.class.class',
+        ],
+        'PowToExpRector' => [
+            'label' => 'Use the ** operator',
+            'why' => '`**` raises a number to a power, the same as `pow()`. It reads like the math it stands for, especially inside a longer calculation.',
+            'url' => self::MANUAL . 'language.operators.arithmetic.php',
+        ],
+        'ListSplitStringRector' => [
+            'label' => 'Use str_split() with list()',
+            'why' => 'Since PHP 7.0, `list()` no longer splits a string into characters, so every variable ends up null. Running the string through `str_split()` first gets the old result back.',
+            'url' => self::MANUAL . 'function.str-split.php',
+        ],
+        'BreakNotInLoopOrSwitchToReturnRector' => [
+            'label' => 'Use return instead of break',
+            'why' => 'A `break` outside a loop or `switch` is a fatal error in PHP 7.0. Where the code meant to stop the function, `return` does that.',
+            'url' => self::MANUAL . 'control-structures.break.php',
+        ],
+        'Php4ConstructorRector' => [
+            'label' => 'Rename the constructor to __construct()',
+            'why' => 'A method named after its class was the PHP 4 way to write a constructor. PHP 7.0 deprecates it and PHP 8.0 treats it as a normal method, so the object would never get set up.',
+            'url' => self::MANUAL . 'language.oop5.decon.php',
+        ],
+        'CallUserMethodRector' => [
+            'label' => 'Use call_user_func()',
+            'why' => '`call_user_method()` was removed in PHP 7.0. `call_user_func()` with an object and method name calls the same method.',
+            'url' => self::MANUAL . 'function.call-user-func.php',
+        ],
+        'EregToPregMatchRector' => [
+            'label' => 'Use preg_match()',
+            'why' => 'The `ereg` functions were removed in PHP 7.0. The `preg_` functions match the same patterns, are faster, and are what every current PHP install has.',
+            'url' => self::MANUAL . 'function.preg-match.php',
+        ],
+        'MultiDirnameRector' => [
+            'label' => 'Pass a level to dirname()',
+            'why' => 'Since PHP 7.0, `dirname()` takes a second argument for how many folders to go up. `dirname( $path, 2 )` says that directly instead of nesting the calls.',
+            'url' => self::MANUAL . 'function.dirname.php',
+        ],
+        'RandomFunctionRector' => [
+            'label' => 'Use the newer random functions',
+            'why' => 'The newer random functions give better random numbers than the old `rand()` family. `random_int()` is safe to use where the number must be hard to guess, like a token.',
+            'url' => self::MANUAL . 'function.random-int.php',
+        ],
+        'RenameMktimeWithoutArgsToTimeRector' => [
+            'label' => 'Use time()',
+            'why' => '`mktime()` with no arguments just returns the current timestamp, and PHP 8.0 requires at least one argument. `time()` is the function made for that.',
+            'url' => self::MANUAL . 'function.time.php',
+        ],
+        'ExceptionHandlerTypehintRector' => [
+            'label' => 'Type the handler with Throwable',
+            'why' => 'Since PHP 7.0, the exception handler also receives `Error` objects, which aren\'t `Exception`s. Typing the parameter as `Throwable` accepts both, so the handler doesn\'t fail on the errors it is meant to catch.',
+            'url' => self::MANUAL . 'class.throwable.php',
+        ],
+        'IfToSpaceshipRector' => [
+            'label' => 'Use the <=> operator',
+            'why' => '`<=>` compares two values and returns -1, 0 or 1, which is exactly what a sort callback needs. One line replaces the if and else chain.',
+            'url' => self::MANUAL . 'language.operators.comparison.php',
+        ],
+        'EmptyListRector' => [
+            'label' => 'Give list() a variable',
+            'why' => 'An empty `list()` is a fatal error in PHP 7.0. It needs at least one variable to assign to.',
+            'url' => self::MANUAL . 'function.list.php',
+        ],
+        'ThisCallOnStaticMethodToStaticCallRector' => [
+            'label' => 'Call the static method statically',
+            'why' => 'Calling a static method with `$this->` hides that it doesn\'t use the object. `static::` says so, and it works inside other static methods where there is no `$this`.',
+            'url' => self::MANUAL . 'language.oop5.static.php',
+        ],
+        'IfIssetToCoalescingRector' => [
+            'label' => 'Use the ?? operator',
+            'why' => '`??` returns the left side if it is set and not null, and the right side otherwise. It replaces the `isset()` check and the return in one expression.',
+            'url' => self::MANUAL . 'language.operators.comparison.php#language.operators.comparison.coalesce',
+        ],
+        'ReduceMultipleDefaultSwitchRector' => [
+            'label' => 'Keep one default in the switch',
+            'why' => 'Older PHP quietly ignored every `default` but the last one, and PHP 7.0 makes a second `default` a fatal error. Keeping the one that actually ran leaves the behavior the same.',
+            'url' => self::MANUAL . 'control-structures.switch.php',
+        ],
+        'TernaryToNullCoalescingRector' => [
+            'label' => 'Use the ?? operator',
+            'why' => '`??` returns the left side if it is set and not null, and the right side otherwise. You write the variable once instead of twice, and it never raises an undefined variable or index notice.',
+            'url' => self::MANUAL . 'language.operators.comparison.php#language.operators.comparison.coalesce',
+        ],
+        'TernaryToSpaceshipRector' => [
+            'label' => 'Use the <=> operator',
+            'why' => '`<=>` compares two values and returns -1, 0 or 1. It replaces the nested ternary with something you can read at a glance.',
+            'url' => self::MANUAL . 'language.operators.comparison.php',
+        ],
+        'WrapVariableVariableNameInCurlyBracesRector' => [
+            'label' => 'Wrap the variable variable in braces',
+            'why' => 'PHP 7.0 changed the order it reads expressions like `$$foo->bar`. Curly braces spell out which part is the variable name, so the code means the same thing on every version.',
+            'url' => self::MANUAL . 'language.variables.variable.php',
+        ],
+
+        // PHP 7.1 to 7.4
         'ListToArrayDestructRector' => ['label' => 'Use [] destructuring instead of list()'],
         'NullCoalescingOperatorRector' => ['label' => 'Use the ??= operator'],
         'ClosureToArrowFunctionRector' => ['label' => 'Use an arrow function'],
