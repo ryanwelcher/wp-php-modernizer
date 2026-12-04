@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
 use WpPhpModernizer\AnalysisResult;
 use WpPhpModernizer\HtmlReport;
+use WpPhpModernizer\RuleDescriptions;
 use WpPhpModernizer\Suggestion;
 
 final class HtmlReportTest extends TestCase
@@ -17,6 +18,32 @@ final class HtmlReportTest extends TestCase
     private const FIND = 'Rector\Php84\Rector\Foreach_\ForeachToArrayFindRector';
 
     private const DIFF = "--- Original\n+++ New\n@@ -1,3 +1,3 @@\n same();\n-old();\n+new();\n";
+
+    public function test_suggestion_shows_explanation_and_manual_link_once(): void
+    {
+        $html = $this->render([new Suggestion('a.php', 2, self::CONTAINS, '8.0'), new Suggestion('a.php', 5, self::CONTAINS, '8.0')]);
+
+        $why = (string) preg_replace('/`([^`]+)`/', '<code>$1</code>', htmlspecialchars((string) RuleDescriptions::why(self::CONTAINS), ENT_QUOTES));
+        $url = htmlspecialchars((string) RuleDescriptions::manualUrl(self::CONTAINS), ENT_QUOTES);
+        self::assertSame(1, substr_count($html, '<p class="why">'));
+        self::assertStringContainsString("<p class=\"why\">{$why} <a href=\"{$url}\">PHP manual</a></p>", $html);
+    }
+
+    public function test_code_in_explanations_is_escaped_and_marked(): void
+    {
+        $html = $this->render([new Suggestion('a.php', 2, self::CONTAINS, '8.0')]);
+
+        self::assertStringContainsString('<code>strpos() !== false</code>', $html);
+        self::assertStringNotContainsString('`', $html);
+    }
+
+    public function test_rule_without_entry_has_no_explanation(): void
+    {
+        $html = $this->render([new Suggestion('a.php', 2, 'Rector\Foo\BarRector', '8.0')]);
+
+        self::assertStringNotContainsString('class="why"', $html);
+        self::assertStringNotContainsString('PHP manual', $html);
+    }
 
     public function test_header(): void
     {

@@ -4,11 +4,40 @@ declare(strict_types=1);
 
 namespace WpPhpModernizer\Tests;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use WpPhpModernizer\RuleDescriptions;
+use WpPhpModernizer\RuleVersions;
 
 final class RuleDescriptionsTest extends TestCase
 {
+    /** Versions whose rules are fully written. Tasks 4-7 add to this; Task 7 removes the filter. */
+    private const COVERED = ['8.0'];
+
+    /** @return iterable<string, array{string}> */
+    public static function coveredRules(): iterable
+    {
+        foreach (RuleVersions::rules() as $rule => $version) {
+            if (in_array($version, self::COVERED, true)) {
+                yield "{$version} {$rule}" => [$rule];
+            }
+        }
+    }
+
+    #[DataProvider('coveredRules')]
+    public function test_every_rule_has_label_why_and_manual_link(string $rule): void
+    {
+        self::assertNotSame('', RuleDescriptions::describe($rule));
+        self::assertMatchesRegularExpression('/^\S.*[.!?]$/s', (string) RuleDescriptions::why($rule));
+        self::assertStringStartsWith('https://www.php.net/manual/en/', (string) RuleDescriptions::manualUrl($rule));
+    }
+
+    public function test_unknown_rule_has_no_explanation(): void
+    {
+        self::assertNull(RuleDescriptions::why('Rector\Foo\BarRector'));
+        self::assertNull(RuleDescriptions::manualUrl('Rector\Foo\BarRector'));
+    }
+
     public function test_known_rules(): void
     {
         self::assertSame('Use constructor property promotion', RuleDescriptions::describe('Rector\Php80\Rector\Class_\ClassPropertyAssignToConstructorPromotionRector'));

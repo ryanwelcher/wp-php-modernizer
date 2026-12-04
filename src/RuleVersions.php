@@ -36,6 +36,16 @@ final class RuleVersions
         return array_map(static fn (string $version): string => 'php' . str_replace('.', '', $version), self::VERSIONS);
     }
 
+    /**
+     * Every rule the tool loads, mapped to the PHP version that introduced its feature.
+     *
+     * @return array<string, string>
+     */
+    public static function rules(): array
+    {
+        return self::map();
+    }
+
     public static function versionOf(string $ruleClass): ?string
     {
         return self::map()[$ruleClass] ?? null;

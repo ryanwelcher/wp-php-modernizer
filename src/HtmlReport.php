@@ -104,6 +104,10 @@ final class HtmlReport
                     . '<strong>' . self::e(RuleDescriptions::describe($entry['rule'])) . '</strong> '
                     . '<span class="lines">' . self::e(ReportFormatter::lineList($entry['lines'])) . '</span>'
                     . ($isAbove ? ' <span class="flag">above recommended</span>' : '') . "</p>\n";
+                $why = RuleDescriptions::why($entry['rule']);
+                if ($why !== null) {
+                    $html .= '<p class="why">' . self::code(self::e($why)) . ' <a href="' . self::e((string) RuleDescriptions::manualUrl($entry['rule'])) . "\">PHP manual</a></p>\n";
+                }
                 $html .= self::diff($result->diffs[$file][$entry['rule']] ?? '');
                 $html .= "</article>\n";
             }
@@ -134,6 +138,12 @@ final class HtmlReport
         }
 
         return $out === [] ? '' : '<pre class="diff">' . implode('', $out) . "</pre>\n";
+    }
+
+    /** Turns `backticked` text in already-escaped explanation text into <code> spans. */
+    private static function code(string $escaped): string
+    {
+        return (string) preg_replace('/`([^`]+)`/', '<code>$1</code>', $escaped);
     }
 
     private static function e(string $text): string
@@ -173,6 +183,10 @@ article { margin: 0 0 20px; }
 article[hidden], .file[hidden] { display: none; }
 .title { margin: 0 0 8px; }
 .lines { color: var(--muted); font-size: 0.9rem; }
+.why { margin: 0 0 8px; max-width: 72ch; }
+.why code { font: 0.9em ui-monospace, SFMono-Regular, Menlo, monospace; padding: 0 3px; border-radius: 3px; background: var(--panel); }
+.why a { color: var(--accent); }
+.why a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
 .flag { color: var(--warn-fg); font-size: 0.85rem; }
 pre.diff { margin: 0; padding: 12px 0; overflow-x: auto; background: var(--panel); border: 1px solid var(--border); border-radius: 6px; font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; }
 pre.diff span { display: block; padding: 0 12px; white-space: pre; }
