@@ -193,9 +193,201 @@ final class RuleDescriptions
         ],
 
         // PHP 7.1 to 7.4
-        'ListToArrayDestructRector' => ['label' => 'Use [] destructuring instead of list()'],
-        'NullCoalescingOperatorRector' => ['label' => 'Use the ??= operator'],
-        'ClosureToArrowFunctionRector' => ['label' => 'Use an arrow function'],
+        'AssignArrayToStringRector' => [
+            'label' => 'Start with an array, not a string',
+            'why' => 'Adding an item with `$value[] = ...` to an empty string turned it into an array in older PHP. Since PHP 7.1 that is a fatal error, so the variable needs to start out as an array.',
+            'url' => self::MANUAL . 'language.types.array.php',
+        ],
+        'BinaryOpBetweenNumberAndStringRector' => [
+            'label' => 'Use a number in the math',
+            'why' => 'Doing math with a string that isn\'t a number raises a warning since PHP 7.1 and a `TypeError` in some cases since PHP 8.0. Using the number it stood for keeps the result the same without the warning.',
+            'url' => self::MANUAL . 'language.types.numeric-strings.php',
+        ],
+        'IsIterableRector' => [
+            'label' => 'Use is_iterable()',
+            'why' => '`is_iterable()` checks for an array or a `Traversable` object in one call. It says what you are checking instead of how.',
+            'url' => self::MANUAL . 'function.is-iterable.php',
+        ],
+        'RemoveExtraParametersRector' => [
+            'label' => 'Remove the extra arguments',
+            'why' => 'This call passes more arguments than the function accepts, and they are ignored. Built-in functions throw an `ArgumentCountError` for that since PHP 8.0, so removing them keeps the call working.',
+            'url' => self::MANUAL . 'functions.arguments.php',
+        ],
+        'ListToArrayDestructRector' => [
+            'label' => 'Use [] destructuring instead of list()',
+            'why' => '`[ $a, $b ] = $pair;` pulls values out of an array the same way `list()` does. It matches how you write arrays, and since PHP 7.1 it can pull values out by key as well.',
+            'url' => self::MANUAL . 'language.types.array.php#language.types.array.syntax.destructuring',
+        ],
+        'MultiExceptionCatchRector' => [
+            'label' => 'Catch several exceptions in one block',
+            'why' => 'Since PHP 7.1 one `catch` can list several exception types separated by `|`. When the handling code is the same, you write it once instead of copying it into each block.',
+            'url' => self::MANUAL . 'language.exceptions.php',
+        ],
+        'ListEachRector' => [
+            'label' => 'Use key() and current() instead of each()',
+            'why' => '`each()` was deprecated in PHP 7.2 and removed in PHP 8.0. `key()`, `current()` and `next()` do the same steps one at a time.',
+            'url' => self::MANUAL . 'function.key.php',
+        ],
+        'ReplaceEachAssignmentWithKeyCurrentRector' => [
+            'label' => 'Use key() and current() instead of each()',
+            'why' => '`each()` was deprecated in PHP 7.2 and removed in PHP 8.0. Reading the key and value with `key()` and `current()` gives you the same data.',
+            'url' => self::MANUAL . 'function.current.php',
+        ],
+        'CreateFunctionToAnonymousFunctionRector' => [
+            'label' => 'Use an anonymous function',
+            'why' => '`create_function()` built a function from a string of code with `eval()`, which was slow and easy to inject into. It was removed in PHP 8.0, and an anonymous function does the same job as real code.',
+            'url' => self::MANUAL . 'functions.anonymous.php',
+        ],
+        'GetClassOnNullRector' => [
+            'label' => 'Check for null before get_class()',
+            'why' => 'Passing null to `get_class()` warns in PHP 7.2 and throws a `TypeError` in PHP 8.0. Checking for null first keeps the code from failing when the value is missing.',
+            'url' => self::MANUAL . 'function.get-class.php',
+        ],
+        'ParseStrWithResultArgumentRector' => [
+            'label' => 'Pass a result array to parse_str()',
+            'why' => 'Without its second argument, `parse_str()` creates variables in the current scope, which can overwrite ones you already have. PHP 8.0 requires the result array, so the values land somewhere you control.',
+            'url' => self::MANUAL . 'function.parse-str.php',
+        ],
+        'StringifyDefineRector' => [
+            'label' => "Pass the constant's name as a string",
+            'why' => 'The first argument of `define()` is the name of the constant, as a string. Passing anything else relies on PHP converting it, which can quietly define the wrong name.',
+            'url' => self::MANUAL . 'function.define.php',
+        ],
+        'StringsAssertNakedRector' => [
+            'label' => 'Pass the expression to assert()',
+            'why' => 'Older PHP ran a string passed to `assert()` as code with `eval()`. That was deprecated in PHP 7.2 and removed in PHP 8.0, so the check needs to be a real expression.',
+            'url' => self::MANUAL . 'function.assert.php',
+        ],
+        'UnsetCastRector' => [
+            'label' => 'Use null or unset() instead of (unset)',
+            'why' => 'The `(unset)` cast always returned null, and PHP 8.0 removed it. Assigning `null` or calling `unset()` says which of the two you meant.',
+            'url' => self::MANUAL . 'language.types.type-juggling.php',
+        ],
+        'WhileEachToForeachRector' => [
+            'label' => 'Use foreach instead of while and each()',
+            'why' => '`each()` was removed in PHP 8.0. `foreach` walks the array the same way, and it doesn\'t depend on where the array\'s internal pointer happens to be.',
+            'url' => self::MANUAL . 'control-structures.foreach.php',
+        ],
+        'IsCountableRector' => [
+            'label' => 'Use is_countable()',
+            'why' => '`is_countable()` checks for an array or a `Countable` object in one call. It is the check you need before `count()`, which throws a `TypeError` on anything else in PHP 8.0.',
+            'url' => self::MANUAL . 'function.is-countable.php',
+        ],
+        'SensitiveConstantNameRector' => [
+            'label' => 'Match the case of the constant',
+            'why' => 'Case-insensitive constants were deprecated in PHP 7.3 and removed in PHP 8.0. Using the exact name the constant was defined with keeps the code working.',
+            'url' => self::MANUAL . 'function.define.php',
+        ],
+        'ArrayKeyFirstLastRector' => [
+            'label' => 'Use array_key_first() or array_key_last()',
+            'why' => '`array_key_first()` and `array_key_last()` give you the first or last key in one call. They don\'t move the array\'s internal pointer the way `reset()` or `end()` with `key()` do.',
+            'url' => self::MANUAL . 'function.array-key-first.php',
+        ],
+        'ArrayKeysToArrayKeyFirstLastRector' => [
+            'label' => 'Use array_key_first() or array_key_last()',
+            'why' => '`array_key_first()` and `array_key_last()` read one key directly. Building the whole list with `array_keys()` just to take one key does extra work on every call.',
+            'url' => self::MANUAL . 'function.array-key-first.php',
+        ],
+        'RegexDashEscapeRector' => [
+            'label' => 'Escape the - in the regex',
+            'why' => 'PHP 7.3 moved to a stricter regex engine. A `-` in a character class that could be read as a range now makes the pattern fail, and escaping it as `\\-` means a literal dash.',
+            'url' => self::MANUAL . 'reference.pcre.pattern.syntax.php',
+        ],
+        'SensitiveDefineRector' => [
+            'label' => 'Define the constant case-sensitive',
+            'why' => 'The third argument of `define()` made a constant case-insensitive. That was deprecated in PHP 7.3 and removed in PHP 8.0.',
+            'url' => self::MANUAL . 'function.define.php',
+        ],
+        'SetCookieRector' => [
+            'label' => 'Pass setcookie() an options array',
+            'why' => 'Since PHP 7.3, `setcookie()` takes an options array instead of a long list of positional arguments. You can see which value is which, and it is the only way to set `samesite`.',
+            'url' => self::MANUAL . 'function.setcookie.php',
+        ],
+        'StringifyStrNeedlesRector' => [
+            'label' => 'Pass the needle as a string',
+            'why' => 'Before PHP 8.0, a number passed as the needle was treated as a character code, so searching for `5` looked for a different character. Casting it to a string searches for what you meant on every version.',
+            'url' => self::MANUAL . 'function.strpos.php',
+        ],
+        'SensitiveHereNowDocRector' => [
+            'label' => 'Rename the heredoc marker',
+            'why' => 'Since PHP 7.3 the closing marker of a heredoc can be indented. A line inside the text that starts with the marker word would end the heredoc early, so the marker needs a name the text never uses.',
+            'url' => self::MANUAL . 'language.types.string.php#language.types.string.syntax.heredoc',
+        ],
+        'ConsistentImplodeRector' => [
+            'label' => 'Pass the separator to implode() first',
+            'why' => '`implode()` used to accept its arguments in either order. Array first was deprecated in PHP 7.4 and removed in PHP 8.0, so the separator goes first.',
+            'url' => self::MANUAL . 'function.implode.php',
+        ],
+        'CurlyToSquareBracketArrayStringRector' => [
+            'label' => 'Use [] instead of {} for offsets',
+            'why' => 'Reading a character or item with curly braces, like `$value{0}`, was deprecated in PHP 7.4 and removed in PHP 8.0. Square brackets do the same thing.',
+            'url' => self::MANUAL . 'language.types.string.php#language.types.string.substr',
+        ],
+        'NullCoalescingOperatorRector' => [
+            'label' => 'Use the ??= operator',
+            'why' => '`$value ??= $default;` sets the value only when it is missing or null. You write the variable once instead of twice, which matters when it is a long array key.',
+            'url' => self::MANUAL . 'language.operators.assignment.php',
+        ],
+        'ClosureToArrowFunctionRector' => [
+            'label' => 'Use an arrow function',
+            'why' => 'An arrow function is a one-expression closure that can read variables from the surrounding code without a `use` list. Short callbacks for things like `array_map()` read as one line.',
+            'url' => self::MANUAL . 'functions.arrow.php',
+        ],
+        'ArrayKeyExistsOnPropertyRector' => [
+            'label' => 'Use property_exists() on objects',
+            'why' => 'Calling `array_key_exists()` on an object was deprecated in PHP 7.4 and removed in PHP 8.0. `property_exists()` is the function made for checking an object.',
+            'url' => self::MANUAL . 'function.property-exists.php',
+        ],
+        'FilterVarToAddSlashesRector' => [
+            'label' => 'Use addslashes()',
+            'why' => 'The `FILTER_SANITIZE_MAGIC_QUOTES` filter was deprecated in PHP 7.4 and removed in PHP 8.0. `addslashes()` does the same escaping.',
+            'url' => self::MANUAL . 'function.addslashes.php',
+        ],
+        'HebrevcToNl2brHebrevRector' => [
+            'label' => 'Use nl2br() with hebrev()',
+            'why' => '`hebrevc()` was removed in PHP 8.0. Wrapping `hebrev()` in `nl2br()` gives the same output.',
+            'url' => self::MANUAL . 'function.hebrev.php',
+        ],
+        'MbStrrposEncodingArgumentPositionRector' => [
+            'label' => 'Move the encoding to the fourth argument',
+            'why' => '`mb_strrpos()` used to accept the encoding as its third argument. That was removed in PHP 8.0, so the offset goes third and the encoding fourth.',
+            'url' => self::MANUAL . 'function.mb-strrpos.php',
+        ],
+        'MoneyFormatToNumberFormatRector' => [
+            'label' => 'Use number_format()',
+            'why' => '`money_format()` was removed in PHP 8.0, and it never worked on Windows. `number_format()` formats the amount the same way on every server.',
+            'url' => self::MANUAL . 'function.number-format.php',
+        ],
+        'RestoreIncludePathToIniRestoreRector' => [
+            'label' => "Use ini_restore( 'include_path' )",
+            'why' => '`restore_include_path()` was removed in PHP 8.0. `ini_restore( \'include_path\' )` resets the setting the same way.',
+            'url' => self::MANUAL . 'function.ini-restore.php',
+        ],
+        'IfToNullCoalescingAssignRector' => [
+            'label' => 'Use the ??= operator',
+            'why' => '`$value ??= $default;` sets the value only when it is missing or null. One line replaces the `if ( ! isset() )` block.',
+            'url' => self::MANUAL . 'language.operators.assignment.php',
+        ],
+        'RestoreDefaultNullToNullableTypePropertyRector' => [
+            'label' => 'Give the nullable property a null default',
+            'why' => 'A typed property with no default starts out uninitialized, not null, and reading it throws an `Error`. Adding `= null` gives it the value the `?` type suggests.',
+            'url' => self::MANUAL . 'language.oop5.properties.php',
+        ],
+        'ExportToReflectionFunctionRector' => [
+            'label' => 'Use a Reflection object instead of export()',
+            'why' => 'The Reflection `export()` methods were removed in PHP 8.0. Creating the Reflection object, or casting it to a string, gives you the same information.',
+            'url' => self::MANUAL . 'class.reflectionfunction.php',
+        ],
+        'ParenthesizeNestedTernaryRector' => [
+            'label' => 'Add parentheses to the nested ternary',
+            'why' => 'PHP read nested ternaries left to right, the opposite of most languages, so they rarely meant what they looked like. PHP 8.0 requires parentheses, which make the order explicit.',
+            'url' => self::MANUAL . 'language.operators.comparison.php#language.operators.comparison.ternary',
+        ],
+        'RenameCastRector' => [
+            'label' => 'Use (float) instead of (real)',
+            'why' => 'The `(real)` cast was an old alias for `(float)`. It was deprecated in PHP 7.4 and removed in PHP 8.0.',
+            'url' => self::MANUAL . 'language.types.type-juggling.php',
+        ],
 
         // PHP 8.0
         'ArgumentAdderRector' => [
