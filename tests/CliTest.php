@@ -142,6 +142,44 @@ final class CliTest extends TestCase
         self::assertSame('', $stdout);
     }
 
+    public function test_wpcs_conflicts_are_hidden_by_default(): void
+    {
+        [$code, $out] = $this->runCli(self::FIXTURE);
+
+        self::assertSame(0, $code);
+        self::assertStringNotContainsString('Use short array syntax []', $out);
+    }
+
+    public function test_ignore_wpcs_flag_in_any_position(): void
+    {
+        $dir = $this->tempDir();
+
+        foreach ([[self::FIXTURE, '--ignore-wpcs'], ['--ignore-wpcs', self::FIXTURE], ['--ignore-wpcs', '--html=r.html', realpath(self::FIXTURE)]] as $args) {
+            [$code, $out] = $this->runCliArgs($args, $dir);
+
+            self::assertSame(0, $code, implode(' ', $args));
+            self::assertStringContainsString('Use short array syntax []', $out, implode(' ', $args));
+        }
+    }
+
+    public function test_file_with_only_wpcs_conflicts_has_no_suggestions(): void
+    {
+        $dir = $this->tempDir();
+        file_put_contents($dir . '/arrays.php', "<?php\n\n\$a = array( 1, 2 );\n");
+
+        [$code, $out] = $this->runCli($dir);
+
+        self::assertSame(0, $code);
+        self::assertSame('No suggestions found.', trim($out));
+    }
+
+    public function test_usage_lists_ignore_wpcs(): void
+    {
+        [, , $stderr] = $this->runCliArgs([self::FIXTURE, '--foo']);
+
+        self::assertStringContainsString('[--ignore-wpcs]', $stderr);
+    }
+
     /** @return array{int, string, string} */
     private function runCli(string $path, ?string $cwd = null): array
     {

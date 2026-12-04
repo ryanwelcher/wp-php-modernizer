@@ -6,6 +6,7 @@ declare(strict_types=1);
 use WpPhpModernizer\Analyzer;
 use WpPhpModernizer\HtmlReport;
 use WpPhpModernizer\PluginName;
+use WpPhpModernizer\RectorRunner;
 use WpPhpModernizer\ReportFormatter;
 
 foreach ([__DIR__ . '/../vendor/autoload.php', __DIR__ . '/../../../autoload.php'] as $autoload) {
@@ -15,9 +16,10 @@ foreach ([__DIR__ . '/../vendor/autoload.php', __DIR__ . '/../../../autoload.php
     }
 }
 
-$usage = "Usage: wp-php-modernizer [path] [--html=<file>]\n";
+$usage = "Usage: wp-php-modernizer [path] [--html=<file>] [--ignore-wpcs]\n";
 $path = null;
 $html = null;
+$ignoreWpcs = false;
 $args = array_slice($argv, 1);
 
 for ($i = 0; $i < count($args); $i++) {
@@ -27,6 +29,8 @@ for ($i = 0; $i < count($args); $i++) {
         $html = $args[++$i] ?? '';
     } elseif (str_starts_with($arg, '--html=')) {
         $html = substr($arg, strlen('--html='));
+    } elseif ($arg === '--ignore-wpcs') {
+        $ignoreWpcs = true;
     } elseif (str_starts_with($arg, '--')) {
         fwrite(STDERR, "Unknown option: {$arg}\n" . $usage);
         exit(2);
@@ -55,7 +59,7 @@ if ($html !== null) {
 }
 
 try {
-    $result = (new Analyzer())->analyze($path);
+    $result = (new Analyzer(new RectorRunner(ignoreWpcs: $ignoreWpcs)))->analyze($path);
 } catch (RuntimeException $e) {
     fwrite(STDERR, $e->getMessage() . "\n");
     exit(2);
