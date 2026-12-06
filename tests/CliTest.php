@@ -154,7 +154,7 @@ final class CliTest extends TestCase
     {
         $dir = $this->tempDir();
 
-        foreach ([[self::FIXTURE, '--ignore-wpcs'], ['--ignore-wpcs', self::FIXTURE], ['--ignore-wpcs', '--html=r.html', realpath(self::FIXTURE)]] as $args) {
+        foreach ([[self::FIXTURE, '--ignore-wpcs'], ['--ignore-wpcs', self::FIXTURE], ['--ignore-wpcs', '--html=r.html', realpath(self::FIXTURE)], ['--html=r.html', '--ignore-wpcs', realpath(self::FIXTURE)]] as $args) {
             [$code, $out] = $this->runCliArgs($args, $dir);
 
             self::assertSame(0, $code, implode(' ', $args));
@@ -171,6 +171,28 @@ final class CliTest extends TestCase
 
         self::assertSame(0, $code);
         self::assertSame('No suggestions found.', trim($out));
+    }
+
+    public function test_html_followed_by_another_option_is_a_usage_error(): void
+    {
+        $dir = $this->tempDir();
+
+        [$code, $stdout, $stderr] = $this->runCliArgs([realpath(self::FIXTURE), '--html', '--ignore-wpcs'], $dir);
+
+        self::assertSame(2, $code);
+        self::assertSame('', $stdout);
+        self::assertStringContainsString('--html needs a file name', $stderr);
+        self::assertFileDoesNotExist($dir . '/--ignore-wpcs');
+    }
+
+    public function test_html_as_last_argument_is_a_usage_error(): void
+    {
+        [$code, $stdout, $stderr] = $this->runCliArgs([self::FIXTURE, '--html']);
+
+        self::assertSame(2, $code);
+        self::assertSame('', $stdout);
+        self::assertStringContainsString('--html needs a file name', $stderr);
+        self::assertStringNotContainsString('Warning', $stderr);
     }
 
     public function test_usage_lists_ignore_wpcs(): void

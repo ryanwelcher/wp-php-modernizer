@@ -27,6 +27,30 @@ final class RuleDescriptionsTest extends TestCase
         self::assertStringStartsWith('https://www.php.net/manual/en/', (string) RuleDescriptions::manualUrl($rule));
     }
 
+    /** @return iterable<string, array{string, string}> */
+    public static function overclaims(): iterable
+    {
+        // Facts the final review found wrong: rule => text that must not appear.
+        yield '::class does not check the class exists' => ['Rector\Php55\Rector\String_\StringClassNameToClassConstantRector', 'PHP throws an error'];
+        yield 'Stringable is added automatically' => ['Rector\Php80\Rector\Class_\StringableForToStringRector', 'lets type checks'];
+        yield '__sleep() is only soft-deprecated' => ['Rector\Php85\Rector\Class_\SleepToSerializeRector', 'is deprecated in PHP 8.5'];
+        yield '__wakeup() is only soft-deprecated' => ['Rector\Php85\Rector\Class_\WakeupToUnserializeRector', 'is deprecated in PHP 8.5'];
+        yield 'FILTER_DEFAULT is not deprecated' => ['Rector\Renaming\Rector\ConstFetch\RenameConstantRector', 'deprecated or gone'];
+        yield 'some renames are replacements' => ['Rector\Renaming\Rector\FuncCall\RenameFunctionRector', 'does the same job'];
+        yield 'number_format() has no currency symbol' => ['Rector\Php74\Rector\FuncCall\MoneyFormatToNumberFormatRector', 'the same way'];
+    }
+
+    #[DataProvider('overclaims')]
+    public function test_explanation_does_not_overclaim(string $rule, string $wrong): void
+    {
+        self::assertStringNotContainsString($wrong, (string) RuleDescriptions::why($rule));
+    }
+
+    public function test_cast_explanation_covers_binary(): void
+    {
+        self::assertStringContainsString('(binary)', (string) RuleDescriptions::why('Rector\Renaming\Rector\Cast\RenameCastRector'));
+    }
+
     public function test_unknown_rule_has_no_explanation(): void
     {
         self::assertNull(RuleDescriptions::why('Rector\Foo\BarRector'));

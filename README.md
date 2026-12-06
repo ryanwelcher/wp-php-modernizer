@@ -58,7 +58,7 @@ If you leave off the path, it checks the current folder.
 
 ### WordPress Coding Standards
 
-It follows the [WordPress Coding Standards](https://developer.wordpress.org/coding-standards/wordpress-coding-standards/php/) by default, so it never suggests a change your `phpcs` run would reject. That means you won't see these three, even though newer PHP allows them:
+It follows the [WordPress Coding Standards](https://developer.wordpress.org/coding-standards/wordpress-coding-standards/php/) by default, so it never suggests syntax the standards forbid. That means you won't see these three, even though newer PHP allows them:
 
 - Short array syntax `[]` (PHP 5.4). WordPress wants `array()`.
 - The short ternary `?:` (PHP 5.3).

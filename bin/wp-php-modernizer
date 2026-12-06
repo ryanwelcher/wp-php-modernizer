@@ -26,7 +26,9 @@ for ($i = 0; $i < count($args); $i++) {
     $arg = $args[$i];
 
     if ($arg === '--html') {
-        $html = $args[++$i] ?? '';
+        $next = $args[$i + 1] ?? '';
+        // Don't swallow the next option as the file name: --html --ignore-wpcs is a missing name.
+        $html = ($next === '' || str_starts_with($next, '--')) ? '' : $args[++$i];
     } elseif (str_starts_with($arg, '--html=')) {
         $html = substr($arg, strlen('--html='));
     } elseif ($arg === '--ignore-wpcs') {

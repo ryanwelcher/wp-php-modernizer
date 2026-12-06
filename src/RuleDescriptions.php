@@ -68,7 +68,7 @@ final class RuleDescriptions
         ],
         'RenameFunctionRector' => [
             'label' => 'Use the renamed function',
-            'why' => 'A newer PHP renamed or replaced the function this code calls, and the old name is deprecated or gone. The new name does the same job.',
+            'why' => 'A newer PHP renamed, replaced or removed the function this code calls, and the old name is deprecated or gone. Most replacements are drop-in renames, but check that the new function fits how you use it.',
             'url' => self::MANUAL . 'appendices.php',
         ],
         'ClassConstantToSelfClassRector' => [
@@ -98,7 +98,7 @@ final class RuleDescriptions
         ],
         'StringClassNameToClassConstantRector' => [
             'label' => 'Use Foo::class instead of a string',
-            'why' => '`Foo::class` gives the full class name, namespace included. Your editor and tools can follow it, and if you mistype the class name, PHP throws an error instead of handing you a string that points at nothing.',
+            'why' => '`Foo::class` gives the full class name, namespace included. Your editor and static analysis tools can follow it to the class and flag a name that doesn\'t exist, which they can\'t do with a plain string.',
             'url' => self::MANUAL . 'language.oop5.basic.php#language.oop5.basic.class.class',
         ],
         'PowToExpRector' => [
@@ -355,7 +355,7 @@ final class RuleDescriptions
         ],
         'MoneyFormatToNumberFormatRector' => [
             'label' => 'Use number_format()',
-            'why' => '`money_format()` was removed in PHP 8.0, and it never worked on Windows. `number_format()` formats the amount the same way on every server.',
+            'why' => '`money_format()` was removed in PHP 8.0, and it never worked on Windows. `number_format()` formats the number on every server, but it doesn\'t add a currency symbol or follow the locale, so add those yourself if you need them.',
             'url' => self::MANUAL . 'function.number-format.php',
         ],
         'RestoreIncludePathToIniRestoreRector' => [
@@ -385,7 +385,7 @@ final class RuleDescriptions
         ],
         'RenameCastRector' => [
             'label' => 'Use the short cast name',
-            'why' => 'PHP had long aliases for some casts: `(real)`, `(integer)`, `(boolean)` and `(double)`. `(real)` was removed in PHP 8.0 and PHP 8.5 deprecates the rest, so `(float)`, `(int)` and `(bool)` are the names that keep working.',
+            'why' => 'PHP had long aliases for some casts: `(real)`, `(integer)`, `(boolean)`, `(double)` and `(binary)`. `(real)` was removed in PHP 8.0 and PHP 8.5 deprecates the rest, so `(float)`, `(int)`, `(bool)` and `(string)` are the names that keep working.',
             'url' => self::MANUAL . 'language.types.type-juggling.php',
         ],
 
@@ -417,7 +417,7 @@ final class RuleDescriptions
         ],
         'StringableForToStringRector' => [
             'label' => 'Implement Stringable for __toString()',
-            'why' => 'The Stringable interface marks a class that can be turned into a string. Adding it lets type checks like `string|Stringable` accept your objects and anyone reading the class sees it right in the declaration.',
+            'why' => 'Since PHP 8.0, any class with a `__toString()` method implements `Stringable` automatically. Writing it out puts that right in the class declaration where people can see it, and it\'s what a polyfill needs if the code still runs on PHP 7.',
             'url' => self::MANUAL . 'class.stringable.php',
         ],
         'ClassOnThisVariableObjectRector' => [
@@ -662,12 +662,12 @@ final class RuleDescriptions
         ],
         'SleepToSerializeRector' => [
             'label' => 'Use __serialize() instead of __sleep()',
-            'why' => '`__sleep()` is deprecated in PHP 8.5. `__serialize()` returns the data to store as an array, which gives you full control and works with private properties of parent classes.',
+            'why' => 'PHP 8.5 soft-deprecates `__sleep()`, so there\'s no warning yet, but the manual recommends `__serialize()` instead. It returns the data to store as an array, which gives you full control and works with private properties of parent classes.',
             'url' => self::MANUAL . 'language.oop5.magic.php#object.serialize',
         ],
         'WakeupToUnserializeRector' => [
             'label' => 'Use __unserialize() instead of __wakeup()',
-            'why' => '`__wakeup()` is deprecated in PHP 8.5. `__unserialize()` receives the stored data as an array, so you rebuild the object from it directly.',
+            'why' => 'PHP 8.5 soft-deprecates `__wakeup()`, so there\'s no warning yet, but the manual recommends `__unserialize()` instead. It receives the stored data as an array, so you rebuild the object from it directly.',
             'url' => self::MANUAL . 'language.oop5.magic.php#object.unserialize',
         ],
         'NullDebugInfoReturnRector' => [
@@ -722,7 +722,7 @@ final class RuleDescriptions
         ],
         'RenameConstantRector' => [
             'label' => 'Use the renamed constant',
-            'why' => 'A newer PHP renamed or replaced this constant, and the old name is deprecated or gone. The new name works the same way.',
+            'why' => 'This constant has a newer name with the same value, and the newer name says more clearly what it does. For example, `FILTER_UNSAFE_RAW` makes it obvious that `FILTER_DEFAULT` doesn\'t sanitize anything.',
             'url' => self::MANUAL . 'appendices.php',
         ],
         'RenameMethodRector' => [
