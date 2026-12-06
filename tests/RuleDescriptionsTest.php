@@ -11,20 +11,15 @@ use WpPhpModernizer\RuleVersions;
 
 final class RuleDescriptionsTest extends TestCase
 {
-    /** Versions whose rules are fully written. Tasks 4-7 add to this; Task 7 removes the filter. */
-    private const COVERED = ['5.2', '5.3', '5.4', '5.5', '5.6', '7.0', '7.1', '7.2', '7.3', '7.4', '8.0', '8.1', '8.2', '8.3', '8.4', '8.5', '8.6'];
-
     /** @return iterable<string, array{string}> */
-    public static function coveredRules(): iterable
+    public static function allRules(): iterable
     {
         foreach (RuleVersions::rules() as $rule => $version) {
-            if (in_array($version, self::COVERED, true)) {
-                yield "{$version} {$rule}" => [$rule];
-            }
+            yield "{$version} {$rule}" => [$rule];
         }
     }
 
-    #[DataProvider('coveredRules')]
+    #[DataProvider('allRules')]
     public function test_every_rule_has_label_why_and_manual_link(string $rule): void
     {
         self::assertNotSame('', RuleDescriptions::describe($rule));

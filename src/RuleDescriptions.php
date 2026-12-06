@@ -18,12 +18,12 @@ final class RuleDescriptions
         // PHP 5.2 to 7.0
         'VarToPublicPropertyRector' => [
             'label' => 'Use public instead of var',
-            'why' => '`var` is an old PHP 4 way of declaring a property, and it means the same thing as `public`. Writing `public` says the visibility out loud, the same way every other property in modern code does.',
+            'why' => '`var` is an old PHP 4 way of declaring a property, and it means the same thing as `public`. Writing `public` matches how every other property in modern code declares it.',
             'url' => self::MANUAL . 'language.oop5.visibility.php',
         ],
         'ContinueToBreakInSwitchRector' => [
             'label' => 'Use break instead of continue in switch',
-            'why' => 'Inside a `switch`, `continue` acts like `break`, which surprises most people reading it. PHP 7.3 warns about it, and `break` says what the code actually does.',
+            'why' => 'Inside a `switch`, `continue` acts like `break`, which surprises most people reading it. PHP 7.3 warns about it, and `break` says what the code does.',
             'url' => self::MANUAL . 'control-structures.continue.php',
         ],
         'RemoveFuncCallArgRector' => [
@@ -33,7 +33,7 @@ final class RuleDescriptions
         ],
         'DirNameFileConstantToDirConstantRector' => [
             'label' => 'Use __DIR__',
-            'why' => '`__DIR__` is the folder of the current file, the same value as `dirname( __FILE__ )`. PHP works it out at compile time, so there is no function call, and it is shorter to read.',
+            'why' => '`__DIR__` is the folder of the current file, the same value as `dirname( __FILE__ )`. PHP fills it in at compile time, so there is no function call, and it is shorter to read.',
             'url' => self::MANUAL . 'language.constants.magic.php',
         ],
         'TernaryToElvisRector' => [
@@ -78,7 +78,7 @@ final class RuleDescriptions
         ],
         'StaticToSelfOnFinalClassRector' => [
             'label' => 'Use self::class in a final class',
-            'why' => 'A final class has no child classes, so `static::class` and `self::class` always give the same name. `self::class` says that plainly.',
+            'why' => 'A final class has no child classes, so `static::class` and `self::class` always give the same name. `self::class` makes that obvious.',
             'url' => self::MANUAL . 'language.oop5.basic.php#language.oop5.basic.class.class',
         ],
         'GetCalledClassToSelfClassRector' => [
@@ -98,7 +98,7 @@ final class RuleDescriptions
         ],
         'StringClassNameToClassConstantRector' => [
             'label' => 'Use Foo::class instead of a string',
-            'why' => '`Foo::class` gives the full class name, namespace included. Your editor and tools can follow it, and a typo becomes an error you see instead of a string that quietly points nowhere.',
+            'why' => '`Foo::class` gives the full class name, namespace included. Your editor and tools can follow it, and if you mistype the class name, PHP throws an error instead of handing you a string that points at nothing.',
             'url' => self::MANUAL . 'language.oop5.basic.php#language.oop5.basic.class.class',
         ],
         'PowToExpRector' => [
@@ -133,7 +133,7 @@ final class RuleDescriptions
         ],
         'MultiDirnameRector' => [
             'label' => 'Pass a level to dirname()',
-            'why' => 'Since PHP 7.0, `dirname()` takes a second argument for how many folders to go up. `dirname( $path, 2 )` says that directly instead of nesting the calls.',
+            'why' => 'Since PHP 7.0, `dirname()` takes a second argument for how many folders to go up. `dirname( $path, 2 )` does it in one call instead of nesting them.',
             'url' => self::MANUAL . 'function.dirname.php',
         ],
         'RandomFunctionRector' => [
@@ -143,7 +143,7 @@ final class RuleDescriptions
         ],
         'RenameMktimeWithoutArgsToTimeRector' => [
             'label' => 'Use time()',
-            'why' => '`mktime()` with no arguments just returns the current timestamp, and PHP 8.0 requires at least one argument. `time()` is the function made for that.',
+            'why' => '`mktime()` with no arguments returns the current timestamp, and PHP 8.0 requires at least one argument. `time()` is the function made for that.',
             'url' => self::MANUAL . 'function.time.php',
         ],
         'ExceptionHandlerTypehintRector' => [
@@ -163,7 +163,7 @@ final class RuleDescriptions
         ],
         'ThisCallOnStaticMethodToStaticCallRector' => [
             'label' => 'Call the static method statically',
-            'why' => 'Calling a static method with `$this->` hides that it doesn\'t use the object. `static::` says so, and it works inside other static methods where there is no `$this`.',
+            'why' => 'Calling a static method with `$this->` hides that it doesn\'t use the object. `static::` makes that clear, and it works inside other static methods where there is no `$this`.',
             'url' => self::MANUAL . 'language.oop5.static.php',
         ],
         'IfIssetToCoalescingRector' => [
@@ -173,7 +173,7 @@ final class RuleDescriptions
         ],
         'ReduceMultipleDefaultSwitchRector' => [
             'label' => 'Keep one default in the switch',
-            'why' => 'Older PHP quietly ignored every `default` but the last one, and PHP 7.0 makes a second `default` a fatal error. Keeping the one that actually ran leaves the behavior the same.',
+            'why' => 'Older PHP quietly ignored every `default` but the last one, and PHP 7.0 makes a second `default` a fatal error. Keeping the one that ran leaves the behavior the same.',
             'url' => self::MANUAL . 'control-structures.switch.php',
         ],
         'TernaryToNullCoalescingRector' => [
@@ -205,7 +205,7 @@ final class RuleDescriptions
         ],
         'IsIterableRector' => [
             'label' => 'Use is_iterable()',
-            'why' => '`is_iterable()` checks for an array or a `Traversable` object in one call. It says what you are checking instead of how.',
+            'why' => '`is_iterable()` checks for an array or a `Traversable` object in one call. The name tells you what you\'re checking, not how.',
             'url' => self::MANUAL . 'function.is-iterable.php',
         ],
         'RemoveExtraParametersRector' => [
@@ -221,7 +221,7 @@ final class RuleDescriptions
         'MultiExceptionCatchRector' => [
             'label' => 'Catch several exceptions in one block',
             'why' => 'Since PHP 7.1 one `catch` can list several exception types separated by `|`. When the handling code is the same, you write it once instead of copying it into each block.',
-            'url' => self::MANUAL . 'language.exceptions.php',
+            'url' => self::MANUAL . 'class.exception.php',
         ],
         'ListEachRector' => [
             'label' => 'Use key() and current() instead of each()',
@@ -250,7 +250,7 @@ final class RuleDescriptions
         ],
         'StringifyDefineRector' => [
             'label' => "Pass the constant's name as a string",
-            'why' => 'The first argument of `define()` is the name of the constant, as a string. Passing anything else relies on PHP converting it, which can quietly define the wrong name.',
+            'why' => 'The first argument of `define()` is the name of the constant, as a string. Passing anything else relies on PHP converting it, which can define the wrong name.',
             'url' => self::MANUAL . 'function.define.php',
         ],
         'StringsAssertNakedRector' => [
@@ -285,7 +285,7 @@ final class RuleDescriptions
         ],
         'ArrayKeysToArrayKeyFirstLastRector' => [
             'label' => 'Use array_key_first() or array_key_last()',
-            'why' => '`array_key_first()` and `array_key_last()` read one key directly. Building the whole list with `array_keys()` just to take one key does extra work on every call.',
+            'why' => '`array_key_first()` and `array_key_last()` read one key directly. Building the whole list with `array_keys()` to take one key does extra work on every call.',
             'url' => self::MANUAL . 'function.array-key-first.php',
         ],
         'RegexDashEscapeRector' => [
@@ -397,7 +397,7 @@ final class RuleDescriptions
         ],
         'OptionalParametersAfterRequiredRector' => [
             'label' => 'Put optional parameters after required ones',
-            'why' => 'A parameter with a default value followed by a required one can never actually use its default. PHP 8.0 deprecates that order, so giving the later parameter a default too clears the warning.',
+            'why' => 'A parameter with a default value followed by a required one can never use its default. PHP 8.0 deprecates that order, so giving the later parameter a default too clears the warning.',
             'url' => self::MANUAL . 'migration80.deprecated.php',
         ],
         'RemoveParentCallWithoutParentRector' => [
@@ -408,7 +408,7 @@ final class RuleDescriptions
         'RemoveUnusedVariableInCatchRector' => [
             'label' => 'Drop the unused catch variable',
             'why' => "Since PHP 8.0 you can catch an exception without naming a variable for it. If you never use the exception, leaving the variable out tells the next person reading the code that you meant to ignore it.",
-            'url' => self::MANUAL . 'language.exceptions.php',
+            'url' => self::MANUAL . 'class.exception.php',
         ],
         'ClassPropertyAssignToConstructorPromotionRector' => [
             'label' => 'Use constructor property promotion',
@@ -417,7 +417,7 @@ final class RuleDescriptions
         ],
         'StringableForToStringRector' => [
             'label' => 'Implement Stringable for __toString()',
-            'why' => 'The Stringable interface marks a class that can be turned into a string. Adding it lets type checks like `string|Stringable` accept your objects and makes the intent clear at the top of the class.',
+            'why' => 'The Stringable interface marks a class that can be turned into a string. Adding it lets type checks like `string|Stringable` accept your objects and anyone reading the class sees it right in the declaration.',
             'url' => self::MANUAL . 'class.stringable.php',
         ],
         'ClassOnThisVariableObjectRector' => [
@@ -447,12 +447,12 @@ final class RuleDescriptions
         ],
         'GetHeadersArgumentFormatRector' => [
             'label' => 'Pass true to get_headers()',
-            'why' => 'The second argument of `get_headers()` is a true or false switch for an associative array. PHP 8.0 declares it as a boolean, so passing `true` instead of `1` says what you mean and matches the signature.',
+            'why' => 'The second argument of `get_headers()` is a true or false switch for an associative array. PHP 8.0 declares it as a boolean, so passing `true` instead of `1` matches the signature.',
             'url' => self::MANUAL . 'function.get-headers.php',
         ],
         'VersionCompareFuncCallArgumentRector' => [
             'label' => 'Use a standard version_compare() operator',
-            'why' => '`version_compare()` accepts a short list of operators like `>=` and `ge`. PHP 8.0 throws an error for anything else, such as `gte`, where older versions quietly returned null.',
+            'why' => '`version_compare()` accepts a short list of operators like `>=` and `ge`. PHP 8.0 throws an error for anything else, such as `gte`, where older versions returned null.',
             'url' => self::MANUAL . 'function.version-compare.php',
         ],
         'StrEndsWithRector' => [
@@ -562,7 +562,7 @@ final class RuleDescriptions
         ],
         'ReturnNeverTypeRector' => [
             'label' => 'Add the never return type',
-            'why' => 'This method always throws or exits, so it never returns. The `never` type says so, and PHP and your editor can warn about code after the call that can never run.',
+            'why' => 'This method always throws or exits, so it never returns. Adding `never` lets PHP and your editor warn about code after the call that can never run.',
             'url' => self::MANUAL . 'language.types.never.php',
         ],
         'ReadOnlyClassRector' => [
@@ -592,12 +592,12 @@ final class RuleDescriptions
         ],
         'ReadOnlyAnonymousClassRector' => [
             'label' => 'Make the anonymous class readonly',
-            'why' => 'Since PHP 8.3, an anonymous class can be marked `readonly` like a named one. When every property is readonly already, that says it once for the whole class.',
+            'why' => 'Since PHP 8.3, an anonymous class can be marked `readonly` like a named one. When every property is readonly already, you can mark it once on the class instead of on every property.',
             'url' => self::MANUAL . 'language.oop5.anonymous.php',
         ],
         'AddTypeToConstRector' => [
             'label' => 'Add types to class constants',
-            'why' => 'Since PHP 8.3, class constants can declare a type. A child class or interface that overrides the constant then has to keep that type, so the value can\'t quietly change shape.',
+            'why' => 'Since PHP 8.3, class constants can declare a type. A child class or interface that overrides the constant then has to keep that type, so the value can\'t change shape.',
             'url' => self::MANUAL . 'language.oop5.constants.php',
         ],
         'CombineHostPortLdapUriRector' => [
@@ -617,12 +617,12 @@ final class RuleDescriptions
         ],
         'ForeachToArrayAllRector' => [
             'label' => 'Use array_all()',
-            'why' => '`array_all()` returns true when every item passes your check. It replaces a loop with a flag and a `break`, so the intent is in the function name.',
+            'why' => '`array_all()` returns true when every item passes your check. It replaces a loop with a flag and a `break`, so you can tell what it\'s checking from the name alone.',
             'url' => self::MANUAL . 'function.array-all.php',
         ],
         'ForeachToArrayAnyRector' => [
             'label' => 'Use array_any()',
-            'why' => '`array_any()` returns true as soon as one item passes your check. It replaces a loop with a flag and a `break`, so the intent is in the function name.',
+            'why' => '`array_any()` returns true as soon as one item passes your check. It replaces a loop with a flag and a `break`, so you can tell what it\'s checking from the name alone.',
             'url' => self::MANUAL . 'function.array-any.php',
         ],
         'ForeachToArrayFindKeyRector' => [
@@ -687,7 +687,7 @@ final class RuleDescriptions
         ],
         'OrdSingleByteRector' => [
             'label' => 'Pass ord() a single character',
-            'why' => '`ord()` only reads the first byte of a string, and passing a longer string is deprecated in PHP 8.5. Passing the first character says what it actually reads.',
+            'why' => '`ord()` only reads the first byte of a string, and passing a longer string is deprecated in PHP 8.5. Passing just the first character makes that obvious.',
             'url' => self::MANUAL . 'function.ord.php',
         ],
         'RemoveFinfoBufferContextArgRector' => [

@@ -76,7 +76,7 @@ Add `--html` if you also want a page you can open in your browser:
 wp-php-modernizer path/to/your-plugin --html=report.html
 ```
 
-The page shows the before and after code for every suggestion. You can uncheck a PHP version to hide its suggestions, so if your plugin still supports 7.4, you can hide everything above that and work through what's left.
+The page shows the before and after code for every suggestion, along with a couple of sentences on why the change helps and a link to the PHP manual if you want to read more. You can uncheck a PHP version to hide its suggestions, so if your plugin still supports 7.4, you can hide everything above that and work through what's left.
 
 - Your plugin's `build/` and `tests/` folders are skipped, along with any `vendor/` or `node_modules/` folder.
 - It won't suggest `foo(...)` for a callback you pass to `add_action()` or `add_filter()`. Every `(...)` makes a new closure, so nobody could unhook it with `remove_action()` anymore.
