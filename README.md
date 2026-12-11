@@ -116,6 +116,37 @@ Pull requests from forks don't get a comment, because GitHub only gives them a r
 
 The report is also available as the `report` output if you want to do something else with it.
 
+## Use it as a Claude skill
+
+If you don't want to install PHP tools, there's a Claude Code skill that does a lighter version of the same check. Claude reads your code itself, so there's nothing else to set up.
+
+It works a little differently from the CLI:
+
+- It stops at PHP 8.3, the version WordPress recommends.
+- It always follows the WordPress Coding Standards. There's no `--ignore-wpcs`.
+- It checks the most common patterns in WordPress code, not every rule. That includes code that breaks on newer PHP, like `each()`, `create_function()`, and old widget constructors.
+- It reads `Requires PHP` and `Requires at least` from your plugin or theme header, and splits the report into what to fix, what you can use today, and what you'd get by raising your minimum.
+- After the report, it offers to make the changes that are safe at your current minimum. It never touches your headers.
+
+Install it in Claude Code:
+
+```
+/plugin install wp-php-modernizer --marketplace ryanwelcher/wp-php-modernizer
+```
+
+On older versions of Claude Code, add the marketplace first:
+
+```
+/plugin marketplace add ryanwelcher/wp-php-modernizer
+/plugin install wp-php-modernizer@wp-php-modernizer
+```
+
+Then open your plugin or theme and ask something like "Modernize the PHP in this plugin."
+
+If you'd rather not install a plugin, copy the `plugin/skills/modernize-wp-php/` folder into `~/.claude/skills/`, or into your project's `.claude/skills/` folder.
+
+Use the CLI or the GitHub Action instead when you want every rule from PHP 5.2 to 8.6, a check on every pull request, or the HTML report.
+
 ## Development
 
 ```bash

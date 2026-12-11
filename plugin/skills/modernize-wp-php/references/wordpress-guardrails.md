@@ -69,7 +69,7 @@ class My_Plugin {
 
 ## 6. Return values
 
-Many WordPress functions return `false` or a `WP_Error` on failure, not `null`: `get_user_by()`, `get_term()`, `get_option()`, `wp_remote_get()`. Only suggest `?->` where the value can really be `null`, as with `get_post()`.
+Many WordPress functions return `false` or a `WP_Error` on failure, not `null`: `get_user_by()`, `get_term()`, `get_option()`, `wp_remote_get()`. Only suggest `?->` where `null` is a possible value, as with `get_post()`.
 
 ```php
 // Don't: get_user_by() returns false, so ?-> doesn't help
