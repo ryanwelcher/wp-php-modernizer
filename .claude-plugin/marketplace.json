@@ -1,0 +1,18 @@
+{
+  "name": "wp-php-modernizer",
+  "description": "Modern PHP suggestions for WordPress plugins and themes.",
+  "owner": {
+    "name": "Ryan Welcher"
+  },
+  "plugins": [
+    {
+      "name": "wp-php-modernizer",
+      "description": "Moves a WordPress plugin or theme toward modern PHP, up to PHP 8.3, while following the WordPress Coding Standards.",
+      "version": "0.1.0",
+      "source": "./plugin",
+      "author": {
+        "name": "Ryan Welcher"
+      }
+    }
+  ]
+}
