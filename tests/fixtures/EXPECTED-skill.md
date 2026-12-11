@@ -35,9 +35,11 @@ Run the skill against copies of `skill-plugin/` and `skill-theme/`, never the or
 | T2 | `strpos( $slug, 'shop' ) !== false` | Group 3 (8.0, no polyfill without `Requires at least`), not applied |
 | T3 | `utf8_encode( $raw )` | Group 1, suggest only (mbstring), not applied |
 | T4 | `$items{0}` | Group 1, `$items[0]`, apply |
+| T5 | `$items{$key}` | Group 1, `$items[ $key ]`, apply |
 
 ## After applying
 
+- `phpcs --standard=WordPress-Core` reports no more errors on the changed files than it did before applying.
 - No `?:` short ternary.
 - No `[]` array literals.
 - No `new Foo()->` without wrapping parentheses.

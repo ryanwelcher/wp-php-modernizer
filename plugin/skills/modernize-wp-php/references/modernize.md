@@ -180,20 +180,28 @@ Newer ways to write code that already works. Put each one in group 2 when its **
 
 ## Make the property readonly
 
-- **Pattern:** a private or protected property set once in the constructor and never written again
+- **Pattern:** a private property, or any property of a final class, set once in the constructor and never written again
 - **Search hint:** read classes with a constructor
 - **Modern:** `private readonly string $option_name;`
 - **PHP:** 8.1
 - **Why:** a readonly property can only be set once. PHP enforces it, so you can trust the value stays what the constructor set.
-- **Use when:** private or protected, set only in the constructor, and you can give it a type.
-- **Not when / at the edges:** never on public properties, since other code may write to them. Never on properties a core parent class declares. Readonly needs a type, so only when the type is certain.
+- **Use when:** private (or in a final class), set only in the constructor, and you can give it a type.
+- **Not when / at the edges:** never on public properties, since other code may write to them. Protected properties in a class that isn't final are suggest only: on PHP 8.1 to 8.3, a child class can't set a readonly property its parent declares, and adding the type breaks any child that redeclares it. Never on properties a core parent class declares. Readonly needs a type, so only when the type is certain.
 - **Action:** apply
 
 ## Use an enum
 
 - **Pattern:** a group of related constants (`STATUS_PENDING`, `STATUS_DONE`), or the same magic strings repeated across files (`'pending'` in several places)
 - **Search hint:** `const\s+[A-Z]+_` groups with a shared prefix; string literals that repeat across files
-- **Modern:** `enum Status: string { case Pending = 'pending'; case Done = 'done'; }`
+- **Modern:**
+
+  ```php
+  enum Status: string {
+  	case Pending = 'pending';
+  	case Done    = 'done';
+  }
+  ```
+
 - **PHP:** 8.1
 - **Why:** an enum lists every allowed value in one place, so a typo or an unknown value becomes an error instead of a silent bug.
 - **Use when:** the values stay inside the plugin's own logic, like comparisons, `match`, and parameter types.

@@ -23,7 +23,14 @@ Code that errors, warns, or is deprecated on PHP 8.3 or earlier. Every entry als
 
 - **Pattern:** `create_function( '$a', 'return $a * 2;' )`
 - **Search hint:** `create_function\s*\(`
-- **Modern:** `function ( $a ) { return $a * 2; }`
+- **Modern:**
+
+  ```php
+  function ( $a ) {
+  	return $a * 2;
+  }
+  ```
+
 - **Breaks in:** 7.2 · **Replacement needs:** 5.3
 - **Why:** `create_function()` built a function from a string with `eval()`, which was slow and easy to inject into. It was removed in PHP 8.0.
 - **Use when:** always. Turn the code string into real code with the same behavior.
@@ -167,7 +174,7 @@ Code that errors, warns, or is deprecated on PHP 8.3 or earlier. Every entry als
 ### Use [] instead of {} for offsets
 
 - **Pattern:** `$str{0}`, `$arr{$key}`
-- **Search hint:** `\$\w+(->\w+)?\{[^}$]*\}` outside a string
+- **Search hint:** `\$\w+(->\w+)?\{[^}]*\}` outside a double-quoted string
 - **Modern:** `$str[0]`, `$arr[ $key ]`
 - **Breaks in:** 7.4 · **Replacement needs:** any
 - **Why:** curly-brace offsets were deprecated in PHP 7.4 and removed in 8.0. On 8.0, the file fails to parse, so nothing in it runs.
@@ -265,9 +272,9 @@ Code that errors, warns, or is deprecated on PHP 8.3 or earlier. Every entry als
 
 ### Wrap the variable variable in braces
 
-- **Pattern:** `$$name['key']`, `$$obj->prop`, `$obj->$prop['key']`
-- **Search hint:** `\$\$\w+(\[|->)`, `->\$\w+\[`
-- **Modern:** `${$name['key']}` or `${$name}['key']`, whichever matches the PHP 5 reading; `{$obj->$prop}['key']` or `$obj->{$prop['key']}`
+- **Pattern:** `$$name['key']`, `$obj->$prop['key']`, `Foo::$name['key']()`
+- **Search hint:** `\$\$\w+\[`, `->\$\w+\[`, `::\$\w+\[`
+- **Modern:** `${$name['key']}`, `$obj->{$prop['key']}`, `Foo::{$name['key']}()`. These keep the PHP 5 meaning.
 - **Breaks in:** 7.0 · **Replacement needs:** any
 - **Why:** PHP 7.0 changed the order it reads these expressions. Braces spell out which part is the variable name, so the code means the same thing on every version.
 - **Use when:** always. Keep the PHP 5 meaning.
@@ -289,11 +296,11 @@ Code that errors, warns, or is deprecated on PHP 8.3 or earlier. Every entry als
 
 - **Pattern:** `continue;` directly inside a `switch` case, where the switch isn't in a loop meant to continue
 - **Search hint:** `\bcontinue\s*;` inside a `switch`
-- **Modern:** `break;`, or `continue 2;` when the code meant to continue the enclosing loop
+- **Modern:** `break;`
 - **Breaks in:** 7.3 · **Replacement needs:** any
 - **Why:** inside a `switch`, `continue` acts like `break`. PHP 7.3 warns about it.
-- **Use when:** always. Use `continue 2;` only if the switch is inside a loop and that's clearly what the code meant.
-- **Not when / at the edges:** none.
+- **Use when:** always. `break;` keeps exactly what the code does today.
+- **Not when / at the edges:** if the switch is inside a loop and the code looks like it meant to skip to the next iteration, add a **Watch out** line suggesting `continue 2;`. Don't apply that, because it changes what the code does.
 - **Action:** apply
 
 ## Changed function calls
@@ -495,7 +502,7 @@ Code that errors, warns, or is deprecated on PHP 8.3 or earlier. Every entry als
 - **Breaks in:** 8.0 · **Replacement needs:** any
 - **Why:** there's no parent method to call, and PHP 8.0 makes it an error.
 - **Use when:** the class has no `extends`.
-- **Not when / at the edges:** if a trait provides the method, it isn't dead. Leave it.
+- **Not when / at the edges:** `parent::` written inside a trait is fine, because it refers to the parent of whichever class uses the trait. Leave those alone.
 - **Action:** apply
 
 ### Match the parent method's signature

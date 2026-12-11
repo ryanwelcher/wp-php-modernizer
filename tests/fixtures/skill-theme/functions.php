@@ -22,3 +22,7 @@ function skill_theme_first( $items ) {
 	$first = $items{0};
 	return $first;
 }
+
+function skill_theme_pick( $items, $key ) {
+	return $items{$key};
+}
