@@ -6,7 +6,7 @@ This is the third way in, after WP PHP Modernizer (the full Rector check) and th
 
 ## Goals
 
-- One prompt in `PROMPT.md`, linked from the README, that a developer pastes into an agent that has their code open.
+- One prompt in the README, in a copy-and-paste block, that a developer pastes into an agent that has their code open.
 - The agent audits an existing WordPress plugin or theme, reports in the same three groups as the skill, and offers to make the changes.
 - The prompt keeps the skill's scope and guardrails, so reports look the same whichever way someone comes in.
 - Any file the agent creates or edits follows the WordPress Coding Standards.
@@ -33,7 +33,7 @@ This is the third way in, after WP PHP Modernizer (the full Rector check) and th
 
 ## Design
 
-- **File:** `PROMPT.md` at the repo root holds a short intro for the developer and then the prompt in one fenced block, so it copies cleanly. The README gets a "Use it with any AI agent" section that links to it. `PROMPT.md` ships with Composer installs, so the README link still works there.
+- **Where it lives:** only in the README, in a new "Use it with any AI agent" section after "Use it as a Claude skill". A short intro says what it is and when to use it, then a collapsible `<details>` section ("Show the prompt") holds the prompt in one fenced code block, so GitHub's copy button grabs it whole. There's no separate `PROMPT.md`, so there's only one copy to keep up to date.
 - **Prompt contents, in order:**
   1. The task: audit this existing WordPress plugin or theme toward PHP 8.3, report, then offer to make the changes. Never build new features.
   2. Finding `Requires PHP` and `Requires at least` (the plugin header or `style.css`, then `composer.json`, else ask), the polyfill table, and the folders to skip.
@@ -50,12 +50,12 @@ This is the third way in, after WP PHP Modernizer (the full Rector check) and th
   - New files follow WPCS and WordPress best practice: one class, interface, trait, or enum per file, a file docblock, tabs for indentation, and the `defined( 'ABSPATH' ) || exit;` guard when the plugin's other files use one.
 - **The skill gets the same file-creation rule.** It goes in `SKILL.md`'s apply step, and the enum rule in `modernize.md` points to it.
 - **Testing:** paste the prompt into Claude Code without the skill, Codex, and Cursor's agent CLI, in copies of `tests/fixtures/skill-plugin` and `skill-theme`, in report and apply modes. Check the results against `EXPECTED-skill.md`, and lint changed or new files with `phpcs --standard=WordPress-Core`. The enum is suggest-only in the fixture (public constants, stored values), so add one internal-only constant group to the plugin fixture, so that an apply run on a PHP 8.1 copy creates an enum file and the file-creation rule gets exercised.
-- **Writing:** the intro, README section, and prompt text get an em-dash and AI-ism scan as their own pass, then a `sounds-like-me` pass on the intro and README section. The prompt body is instructions for an agent, so it follows plain, direct wording.
+- **Writing:** the README section and prompt text get an em-dash and AI-ism scan as their own pass, then a `sounds-like-me` pass on the README section's own prose. The prompt body is instructions for an agent, so it follows plain, direct wording.
 
 ## Calls I made (check these)
 
 - Around 1,500 words is a target, not a limit. Rule coverage matters more than length.
-- The intro and README section say the prompt is the third layer, and point to the skill and the CLI for more.
+- The README section says the prompt is the third layer, and point to the skill and the CLI for more.
 - The `ABSPATH` guard follows the plugin's existing files rather than being forced on every new file.
 - The fixture gets an internal-only constant group (a new row in `EXPECTED-skill.md`, group 3 at `Requires PHP` 7.4), and the file-creation test runs on a copy with `Requires PHP` raised to 8.1, so the enum lands in group 2.
 - Testing in Codex and Cursor is best effort. If an agent CLI can't run without prompts or login, I note it and move on.
@@ -63,4 +63,5 @@ This is the third way in, after WP PHP Modernizer (the full Rector check) and th
 ## Left to the builder
 
 - The prompt's exact wording and how it groups the rule list.
+- Whether the prompt's fenced block uses four backticks, so code samples inside it can use three.
 - The README section's wording.
