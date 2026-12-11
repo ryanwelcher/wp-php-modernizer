@@ -26,6 +26,7 @@ Read `references/wordpress-guardrails.md`. Every suggestion must pass it. Then u
 | Function | WordPress |
 |---|---|
 | `str_contains()`, `str_starts_with()`, `str_ends_with()` | 5.9 |
+| `array_key_first()`, `array_key_last()` | 5.9 |
 
 ## 2. Scan
 

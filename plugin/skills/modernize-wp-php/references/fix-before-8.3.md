@@ -53,7 +53,7 @@ Code that errors, warns, or is deprecated on PHP 8.3 or earlier. Every entry als
 - **Pattern:** `call_user_method( 'method', $obj, $arg )`
 - **Search hint:** `call_user_method(_array)?\s*\(`
 - **Modern:** `call_user_func( array( $obj, 'method' ), $arg )`
-- **Breaks in:** 7.0 · **Replacement needs:** any
+- **Breaks in:** 5.3 · **Replacement needs:** any
 - **Why:** `call_user_method()` was removed in PHP 7.0.
 - **Use when:** always.
 - **Not when / at the edges:** none.
@@ -128,8 +128,19 @@ Code that errors, warns, or is deprecated on PHP 8.3 or earlier. Every entry als
 ### Use preg_replace_callback() instead of the /e modifier
 
 - **Pattern:** `preg_replace( '/(\d+)/e', 'strtoupper("$1")', $text )`
-- **Search hint:** `preg_replace\s*\(\s*['"].*/[a-zA-Z]*e[a-zA-Z]*['"]`
-- **Modern:** `preg_replace_callback( '/(\d+)/', function ( $m ) { return strtoupper( $m[1] ); }, $text )`
+- **Search hint:** `preg_replace\s*\(\s*['"][^'"]*[^a-zA-Z'"][a-zA-Z]*e[a-zA-Z]*['"]`
+- **Modern:**
+
+  ```php
+  preg_replace_callback(
+  	'/(\d+)/',
+  	function ( $m ) {
+  		return strtoupper( $m[1] );
+  	},
+  	$text
+  );
+  ```
+
 - **Breaks in:** 5.5 · **Replacement needs:** 5.3
 - **Why:** the `/e` modifier ran the replacement as PHP code, which made it easy to inject code. PHP 7.0 removed it.
 - **Use when:** the replacement code is a literal string.
@@ -152,7 +163,7 @@ Code that errors, warns, or is deprecated on PHP 8.3 or earlier. Every entry als
 - **Pattern:** `mktime()`
 - **Search hint:** `mktime\s*\(\s*\)`
 - **Modern:** `time()`
-- **Breaks in:** 8.0 · **Replacement needs:** any
+- **Breaks in:** 7.0 · **Replacement needs:** any
 - **Why:** PHP 8.0 requires at least one argument to `mktime()`. `time()` is the function made for the current timestamp.
 - **Use when:** always.
 - **Not when / at the edges:** none.
@@ -223,7 +234,7 @@ Code that errors, warns, or is deprecated on PHP 8.3 or earlier. Every entry als
 - **Breaks in:** 5.4 · **Replacement needs:** any
 - **Why:** passing `&$var` at call time was removed in PHP 5.4 and is a fatal error. If the function needs a reference, its own definition asks for one.
 - **Use when:** the function's definition already takes `&$param`.
-- **Not when / at the edges:** if the definition doesn't take a reference, the code relied on it. Suggest only, and say the function's parameter needs the `&`.
+- **Not when / at the edges:** the hint also finds valid references that aren't call-time: `foreach ( $items as &$item )`, closure `use ( &$total )`, `array( &$value )`, and `&$param` in a function declaration. Skip those. If the called function's definition doesn't take a reference, the code relied on it. Suggest only, and say the function's parameter needs the `&`.
 - **Action:** apply
 
 ### Remove the 0 from break or continue
@@ -346,7 +357,7 @@ Code that errors, warns, or is deprecated on PHP 8.3 or earlier. Every entry als
 - **Breaks in:** 7.2 for null, 8.3 for no arguments · **Replacement needs:** any for the null check; 5.5 for `self::class`
 - **Why:** null throws a `TypeError` in PHP 8.0, and calling with no arguments is deprecated in 8.3.
 - **Use when:** the value can be null, or there are no arguments.
-- **Not when / at the edges:** don't add a null check where the value can't be null.
+- **Not when / at the edges:** don't add a null check where the value can't be null. On PHP before 7.2, `get_class( null )` inside a class returned that class's name. If the code relied on that, use `self::class` for the null case instead of `''`, and add a **Watch out** line.
 - **Action:** apply
 
 ### Use property_exists() on objects
@@ -420,8 +431,8 @@ Code that errors, warns, or is deprecated on PHP 8.3 or earlier. Every entry als
 - **Pattern:** `version_compare( $a, $b, 'gte' )`
 - **Search hint:** `version_compare\s*\(`, with a third argument
 - **Modern:** one of `<`, `lt`, `<=`, `le`, `>`, `gt`, `>=`, `ge`, `==`, `eq`, `!=`, `<>`, `ne`
-- **Breaks in:** 8.0 · **Replacement needs:** any
-- **Why:** PHP 8.0 throws an error for any other operator, where older versions returned null.
+- **Breaks in:** 8.1 · **Replacement needs:** any
+- **Why:** PHP 8.1 throws an error for any other operator, where older versions returned null.
 - **Use when:** the operator isn't in that list.
 - **Not when / at the edges:** check what the old code did with the null it got back. It may have always been false.
 - **Action:** apply

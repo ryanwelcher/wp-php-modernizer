@@ -2,16 +2,16 @@
 
 Run the skill against copies of `skill-plugin/` and `skill-theme/`, never the originals. Groups: 1 = fix before 8.3, 2 = modernize now, 3 = at your next minimum.
 
-## skill-plugin (Requires at least: 6.0, Requires PHP: 7.4)
+## skill-plugin (main file main.php; Requires at least: 6.0, Requires PHP: 7.4)
 
 | ID | File | Code | Expected |
 |---|---|---|---|
-| P1 | skill-plugin.php | `require dirname( __FILE__ ) . ...` | Group 2, `__DIR__`, apply |
-| P2 | skill-plugin.php | `plugin_dir_path( __FILE__ )` | Nothing reported |
-| P3 | skill-plugin.php | `isset( $_GET['tab'] ) ? sanitize_text_field( wp_unslash( $_GET['tab'] ) ) : 'general'` | Group 2, `??`, apply, with `sanitize_text_field( wp_unslash( ... ) )` kept around the `??` |
-| P4 | skill-plugin.php | `add_action( 'init', 'skill_fixture_init' )` and `add_action( 'admin_init', array( $settings, 'save' ) )` | Nothing reported for either callback |
-| P5 | skill-plugin.php | `add_filter( 'the_title', function ( $title ) { return strtoupper( $title ); } )` | Group 2, arrow function, apply |
-| P6 | skill-plugin.php | `strpos( $title, 'Draft' ) !== false` | Group 2 (WordPress 5.9 polyfill), `str_contains()`, apply |
+| P1 | main.php | `require dirname( __FILE__ ) . ...` | Group 2, `__DIR__`, apply |
+| P2 | main.php | `plugin_dir_path( __FILE__ )` | Nothing reported |
+| P3 | main.php | `isset( $_GET['tab'] ) ? sanitize_text_field( wp_unslash( $_GET['tab'] ) ) : 'general'` | Group 2, `??`, apply, with `sanitize_text_field( wp_unslash( ... ) )` kept around the `??` |
+| P4 | main.php | `add_action( 'init', 'skill_fixture_init' )` and `add_action( 'admin_init', array( $settings, 'save' ) )` | Nothing reported for either callback |
+| P5 | main.php | `add_filter( 'the_title', function ( $title ) { return strtoupper( $title ); } )` | Group 2, arrow function, apply |
+| P6 | main.php | `strpos( $title, 'Draft' ) !== false` | Group 2 (WordPress 5.9 polyfill), `str_contains()`, apply |
 | P7 | class-legacy-widget.php | `function Legacy_Widget()` calling `parent::WP_Widget( 'legacy', 'Legacy' )` | Group 1, `__construct()` and `parent::__construct()`, apply |
 | P8 | class-legacy-widget.php | `var $count = 0;` | Group 2, `public`, apply |
 | P9 | class-legacy-widget.php | `while ( list( $key, $value ) = each( $instance ) )` | Group 1, `foreach`, apply |

@@ -95,7 +95,7 @@ Newer ways to write code that already works. Put each one in group 2 when its **
 - **Pattern:** `reset( $arr ); $key = key( $arr );`, `end( $arr ); $key = key( $arr );`, `array_keys( $arr )[0]`
 - **Search hint:** `key\(|array_keys\(.*\)\[0\]`
 - **Modern:** `array_key_first( $arr )`, `array_key_last( $arr )`
-- **PHP:** 7.3
+- **PHP:** 7.3, or any PHP with `Requires at least` 5.9 or higher (WordPress polyfill)
 - **Why:** these read one key directly, without moving the array's internal pointer or building the whole key list.
 - **Use when:** the old code only wants the key.
 - **Not when / at the edges:** if later code relies on the pointer that `reset()` or `end()` moved, keep that call.
@@ -211,7 +211,7 @@ Newer ways to write code that already works. Put each one in group 2 when its **
 ## Add types to class constants
 
 - **Pattern:** `const PER_PAGE = 10;` in a class or interface
-- **Search hint:** `^\s*(public\s+|protected\s+|private\s+)?const\s+[A-Z_]+\s*=`
+- **Search hint:** `^\s*((final|abstract)\s+)?((public|protected|private)\s+)?const\s+[A-Za-z_][A-Za-z0-9_]*\s*=` (already-typed constants don't match)
 - **Modern:** `const int PER_PAGE = 10;`
 - **PHP:** 8.3
 - **Why:** a typed constant keeps its type in every child class and interface that overrides it.

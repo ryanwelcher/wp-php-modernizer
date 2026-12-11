@@ -13,7 +13,7 @@ $name = $title ?: 'Untitled';
 
 // Do
 $ids  = array( 1, 2 );
-$name = '' !== $title ? $title : 'Untitled';
+$name = ! empty( $title ) ? $title : 'Untitled';
 ```
 
 ## 2. Hooks
