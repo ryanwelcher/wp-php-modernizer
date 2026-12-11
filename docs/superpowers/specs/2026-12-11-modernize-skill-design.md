@@ -66,12 +66,14 @@ The target is PHP 8.3, the version WordPress recommends. The aim is to get peopl
 
 ### Layout
 
-- `skills/<skill-name>/SKILL.md`: the workflow below. Kept short, since it is always loaded when the skill runs.
-- `skills/<skill-name>/references/fix-before-8.3.md`: the "fix before 8.3" rules.
-- `skills/<skill-name>/references/modernize.md`: the "modernize" rules.
-- `skills/<skill-name>/references/wordpress-guardrails.md`: the guardrails that apply to every rule (below), so each rule entry only adds what is specific to it.
-- A Claude Code plugin manifest and marketplace file at the repo root, so the repo installs with "add marketplace, then install."
-- `.gitattributes` with `export-ignore` for the skill and plugin files, so Composer installs of the CLI don't ship them.
+As built, the plugin lives in its own `plugin/` folder rather than at the repo root. With the repo root as the plugin, Claude Code would also put the PHP CLI in `bin/` on the PATH, and claude.ai refuses plugins with files in `bin/`. The skill is named `modernize-wp-php`.
+
+- `plugin/skills/modernize-wp-php/SKILL.md`: the workflow below. Kept short, since it is always loaded when the skill runs.
+- `plugin/skills/modernize-wp-php/references/fix-before-8.3.md`: the "fix before 8.3" rules.
+- `plugin/skills/modernize-wp-php/references/modernize.md`: the "modernize" rules.
+- `plugin/skills/modernize-wp-php/references/wordpress-guardrails.md`: the guardrails that apply to every rule (below), so each rule entry only adds what is specific to it.
+- The plugin manifest at `plugin/.claude-plugin/plugin.json`, and a marketplace file at `.claude-plugin/marketplace.json` in the repo root that points to `./plugin`, so the repo installs with `/plugin install wp-php-modernizer --marketplace ryanwelcher/wp-php-modernizer`.
+- `.gitattributes` with `export-ignore` for `/plugin` and `/.claude-plugin`, so Composer installs of the CLI don't ship them.
 - A README section: what the skill is, how it differs from the CLI, how to install it, how to copy the folder instead.
 
 ### Workflow (what `SKILL.md` tells Claude to do)

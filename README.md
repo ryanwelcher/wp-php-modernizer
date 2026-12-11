@@ -2,7 +2,7 @@
 
 Point this at your WordPress plugin and it tells you where newer PHP features would make your code better. Every suggestion is labeled with the PHP version it needs, so you can see what you can use today and what has to wait.
 
-It only reports. It never changes your files.
+It only reports. It never changes your files. If you'd rather have Claude read your code and make the changes with you, see [Use it as a Claude skill](#use-it-as-a-claude-skill).
 
 It looks for anything that newer PHP has a better way to write, all the way from PHP 5.2 up to 8.6, the latest release. So you'll see old stuff like a long `isset()` ternary that could just be `??`, or a closure that could be an arrow function. You'll also see newer things like constructor property promotion, `match`, `str_contains()`, readonly properties, and typed class constants.
 
@@ -128,11 +128,19 @@ It works a little differently from the CLI:
 - It reads `Requires PHP` and `Requires at least` from your plugin or theme header, and splits the report into what to fix, what you can use today, and what you'd get by raising your minimum.
 - After the report, it offers to make the changes that are safe at your current minimum. It never touches your headers.
 
-Install it in Claude Code:
+The skill is called `modernize-wp-php`. Install it in Claude Code:
 
 ```
 /plugin install wp-php-modernizer --marketplace ryanwelcher/wp-php-modernizer
 ```
+
+Or from your terminal:
+
+```bash
+claude plugin install wp-php-modernizer --marketplace ryanwelcher/wp-php-modernizer
+```
+
+That installs it for you in every project. Add `--scope project` to install it for one repo instead. It goes into that project's settings, so everyone working on the repo gets it.
 
 On older versions of Claude Code, add the marketplace first:
 
@@ -141,7 +149,7 @@ On older versions of Claude Code, add the marketplace first:
 /plugin install wp-php-modernizer@wp-php-modernizer
 ```
 
-Then open your plugin or theme and ask something like "Modernize the PHP in this plugin."
+Then open your plugin or theme and ask something like "Modernize the PHP in this plugin." You can also run it directly with `/modernize-wp-php`.
 
 If you'd rather not install a plugin, copy the `plugin/skills/modernize-wp-php/` folder into `~/.claude/skills/`, or into your project's `.claude/skills/` folder.
 
@@ -155,3 +163,11 @@ vendor/bin/phpunit
 ```
 
 The tests run against the sample plugin in `tests/fixtures/sample-plugin`.
+
+The skill lives in `plugin/skills/modernize-wp-php/`. To test it, copy `tests/fixtures/skill-plugin` or `tests/fixtures/skill-theme` to a temporary folder, then run Claude there with the plugin loaded from your checkout:
+
+```bash
+claude -p "Use the modernize-wp-php skill on this plugin. Report only, change nothing." --plugin-dir path/to/wp-php-modernizer/plugin
+```
+
+Compare the report with `tests/fixtures/EXPECTED-skill.md`. To test applying changes, put the copy under git first, ask Claude to apply every change it would offer, and check the diff against the "After applying" list in the same file. Always work on a copy, so the fixtures stay unchanged.
