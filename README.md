@@ -49,8 +49,11 @@ Summary: 11 suggestions (1 needs PHP 7.0, 1 needs PHP 7.4, 3 need PHP 8.0, 2 nee
 
 You need PHP 8.1 or newer and Composer.
 
+It isn't on Packagist yet, so point Composer at this repo first, then install it:
+
 ```bash
-composer global require ryanwelcher/wp-php-modernizer
+composer global config repositories.wp-php-modernizer vcs https://github.com/ryanwelcher/wp-php-modernizer
+composer global require ryanwelcher/wp-php-modernizer:dev-trunk
 wp-php-modernizer path/to/your-plugin
 ```
 
