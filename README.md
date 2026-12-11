@@ -198,13 +198,13 @@ LIST A: FIX BEFORE 8.3 (breaks in → replacement needs, "any" if it works every
 - hebrevc() → nl2br( hebrev() ); restore_include_path() → ini_restore( 'include_path' ); Reflection export() → cast the Reflection object (7.4 → any)
 - utf8_encode()/utf8_decode() → mb_convert_encoding(); suggest only unless the code already uses mb_ functions (8.2 → any)
 - $HTTP_*_VARS → $_GET, $_POST, $_SERVER, $_COOKIE, keeping wp_unslash() and sanitizing (5.3 → any)
-- preg_replace() with the /e modifier → preg_replace_callback() (5.5 → 5.3)
+- preg_replace() with the /e modifier → preg_replace_callback(); suggest only if the replacement code is built from variables (5.5 → 5.3)
 - FILTER_SANITIZE_MAGIC_QUOTES → addslashes() (7.4 → any); mktime() with no arguments → time() (7.0 → any)
-- PHP 4 constructor (method named after the class) → public function __construct(), and parent::WP_Widget() or $this->WP_Widget() → parent::__construct() (7.0 → any)
+- PHP 4 constructor (method named after the class) → public function __construct(), and parent::WP_Widget() or $this->WP_Widget() → parent::__construct(). Only in a class that isn't namespaced and has no __construct(). If other code calls the old method by name, keep a method with that name that calls $this->__construct() (7.0 → any)
 - $str{0} or $arr{$key} offsets → $str[0], $arr[ $key ] (7.4 → any)
 - Unparenthesized nested ternary → add parentheses that keep the old left-to-right meaning (7.4 → any)
 - "${var}" in any double-quoted string, including SQL strings passed to $wpdb->prepare() → "{$var}". Apply it: only the interpolation changes, and the prepare() call and its placeholders stay (8.2 → any)
-- (real) → (float); (unset) → null (7.2/7.4 → any)
+- (unset) → null (7.2 → any); (real) → (float) (7.4 → any)
 - Call-time &$var → remove the & when the function's definition takes a reference; skip foreach, use() and array() references (5.4 → any)
 - break 0/continue 0 → break/continue (5.4 → any); break outside a loop → return (7.0 → any)
 - Empty list() or list() on a string → add a variable, or list() = str_split() (7.0 → any)
@@ -213,10 +213,10 @@ LIST A: FIX BEFORE 8.3 (breaks in → replacement needs, "any" if it works every
 - A heredoc marker that appears inside its own text → rename the marker (7.3 → any)
 - continue directly in a switch → break; mention continue 2 only as a suggestion (7.3 → any)
 - implode( $array, $sep ) → implode( $sep, $array ) (7.4 → any)
-- parse_str() with no result → wp_parse_str( $query, $args ) (7.2 → any)
+- parse_str() with no result → wp_parse_str( $query, $args ), and update the code that reads the variables it created to use $args; suggest only if you can't find them all (7.2 → any)
 - assert() with a string → a real expression (7.2 → any)
-- get_class( null ) → a null check; get_class() and get_parent_class() with no arguments → self::class, parent::class (7.2/8.3 → any)
-- array_key_exists() on an object → property_exists() (7.4 → any)
+- get_class( null ) → a null check; get_class() and get_parent_class() with no arguments → self::class, parent::class (null check 7.2 → any; no arguments 8.3 → 5.5)
+- array_key_exists() on an object → property_exists(); suggest only if the value could be an array (7.4 → any)
 - preg_split() null limit → -1 (8.1 → any); mb_strrpos() encoding third → offset third, encoding fourth (7.4 → any)
 - define() with the case-insensitive flag, and constants used in the wrong case → drop the flag, match the case (7.3 → any)
 - A number as a strpos()-style needle → a string (7.3 → any)
@@ -229,13 +229,13 @@ LIST A: FIX BEFORE 8.3 (breaks in → replacement needs, "any" if it works every
 - parent:: in a class with no parent → remove it, unless it's inside a trait (7.4 → any)
 - Child method signature that doesn't match its parent → match the parent, never change the parent (8.0 → any)
 - final private function → private function, except private constructors (8.0 → any)
-- Non-static __set_state() → static (8.0 → any)
+- Non-static __set_state() → static; suggest only if the body uses $this (8.0 → any)
 - Exception handler typed Exception → Throwable at Requires PHP 7.0+. Below 7.0, drop the type instead (group 1) when the body only uses methods Exception and Error share, and list Throwable in group 3 (7.0 → 7.0, or any for dropping the type)
 
 LIST B: MODERNIZE (version needed)
 - var → public (5.2); a method with no visibility → public (5.3)
 - dirname( __FILE__ ) → __DIR__; never touch plugin_dir_path(), plugin_dir_url() or plugin_basename() (5.3)
-- __CLASS__ → self::class; get_called_class() → static::class (5.5)
+- __CLASS__ → self::class, only inside a class or trait; get_called_class() → static::class (5.5)
 - A class name in a string → Foo::class, only for classes this code declares; add a leading \ in namespaces; leave class_exists() checks for other plugins alone (5.5)
 - isset( $x ) ? $x : $d → $x ?? $d; with sanitizing, move ?? inside it: sanitize_text_field( wp_unslash( $_GET['k'] ?? 'default' ) ) (7.0)
 - if/else returning -1/0/1 in a sort callback → <=>, but keep strcmp() (7.0)
@@ -253,7 +253,7 @@ LIST B: MODERNIZE (version needed)
 - Untyped class constants → const int X; apply for private constants and final classes, suggest only otherwise (8.3)
 
 CREATING FILES
-Create a file only when a change needs one or clearly benefits from one, such as an enum, and only if the report already named its path. Put it next to related files and follow the plugin's naming: class- plus the class name, lowercase with hyphens, for a class (class-order-status.php); a lowercase hyphenated name for an enum, interface or trait (enum-order-status.php). Use the plugin's prefix in the name. Make sure it gets loaded, with a require beside the existing ones or through the plugin's autoloader. One structure per file, a file docblock, tabs, and defined( 'ABSPATH' ) || exit; only if the plugin's other files have it.
+Create a file only when a change needs one or clearly benefits from one, such as an enum, and only if the report already named its path. Put it next to related files and follow the plugin's naming: class- plus the class name, lowercase with hyphens, for a class (class-order-status.php); a lowercase hyphenated name for an enum, interface or trait (enum-order-status.php). Use the plugin's prefix in the name. Make sure it gets loaded, with a require beside the existing ones. If the plugin has an autoloader, check the autoloader would find that file name; if it wouldn't, add a require. One structure per file, a file docblock, tabs, and defined( 'ABSPATH' ) || exit; only if the plugin's other files have it.
 
 REPORT
 Start with one line: Requires PHP X · Requires at least Y (from <file>). Then headings for groups 1, 2 and 3, files sorted by path. For each item:

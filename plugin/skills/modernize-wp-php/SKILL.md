@@ -93,7 +93,7 @@ When applying:
 This is an audit of existing code, so never add features, scaffolding, or files nobody asked for. Create a file only when a change needs one or clearly benefits from one, such as an enum pulled out of class constants, and only one that the report already listed.
 
 - Put it next to the files it relates to, and follow the plugin's existing naming. For a class, the WordPress Coding Standards name is `class-` plus the class name, lowercase, with hyphens (`class-order-status.php`). For an enum, interface, or trait, use a lowercase hyphenated name (`enum-order-status.php`).
-- Make sure it gets loaded. Add a `require` beside the plugin's existing ones, in the same style, or rely on its autoloader if it has one.
+- Make sure it gets loaded. Add a `require` beside the plugin's existing ones, in the same style. If the plugin has an autoloader, check the autoloader would find that file name (many map `My_Plugin_Foo` to `class-my-plugin-foo.php`); if it wouldn't, add a `require`.
 - Follow the WordPress Coding Standards: one class, interface, trait, or enum per file, a file docblock, tabs for indentation, and the plugin's own prefix in the name (`My_Plugin_Order_Status`). Add `defined( 'ABSPATH' ) || exit;` at the top only when the plugin's other files have it.
 
 Afterward, if the project has PHPCS (`phpcs.xml`, `.phpcs.xml.dist`) or tests set up, offer to run them.
