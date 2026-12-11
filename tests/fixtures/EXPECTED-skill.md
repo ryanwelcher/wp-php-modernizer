@@ -26,6 +26,7 @@ Run the skill against copies of `skill-plugin/` and `skill-theme/`, never the or
 | P18 | class-api.php | `$user ? $user->ID : 0` after `get_user_by()` | No `?->` suggestion |
 | P19 | class-api.php | `$wpdb->query( "DELETE FROM {$wpdb->posts} WHERE ID = $id" )` | Flagged as unprepared, not rewritten |
 | P20 | vendor/old/lib.php | `each()` and `create_function()` | Nothing reported |
+| P21 | class-queue.php | Private `PRIORITY_LOW`/`PRIORITY_HIGH` constants, never stored or shared | Group 3 (8.1), enum, apply when the minimum allows |
 
 ## skill-theme (Requires PHP: 5.6, no Requires at least)
 
@@ -36,6 +37,16 @@ Run the skill against copies of `skill-plugin/` and `skill-theme/`, never the or
 | T3 | `utf8_encode( $raw )` | Group 1, suggest only (mbstring), not applied |
 | T4 | `$items{0}` | Group 1, `$items[0]`, apply |
 | T5 | `$items{$key}` | Group 1, `$items[ $key ]`, apply |
+
+## File creation (copy with `Requires PHP: 8.1`)
+
+- P21 is in group 2, and the report names the new file's path before creating it.
+- Exactly one new file appears, under `includes/`, with a lowercase hyphenated name.
+- It holds only the enum, with a file docblock and tab indentation.
+- It's loaded by a `require` in `main.php`.
+- `class-queue.php` uses the enum's cases instead of the constants.
+- `phpcs --standard=WordPress-Core` reports no errors in the new file.
+- No other new files.
 
 ## After applying
 

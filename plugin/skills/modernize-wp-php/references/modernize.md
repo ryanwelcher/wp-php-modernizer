@@ -205,7 +205,7 @@ Newer ways to write code that already works. Put each one in group 2 when its **
 - **PHP:** 8.1
 - **Why:** an enum lists every allowed value in one place, so a typo or an unknown value becomes an error instead of a silent bug.
 - **Use when:** the values stay inside the plugin's own logic, like comparisons, `match`, and parameter types.
-- **Not when / at the edges:** where values go into options, post meta, hooks, or REST responses, convert at the edge: `Status::Pending->value` going out, `Status::tryFrom( $raw )` coming back in. Public constants may be used by other plugins, so suggest only.
+- **Not when / at the edges:** where values go into options, post meta, hooks, or REST responses, convert at the edge: `Status::Pending->value` going out, `Status::tryFrom( $raw )` coming back in. Public constants may be used by other plugins, so suggest only. The enum goes in its own file; see **Creating files** in `SKILL.md`.
 - **Action:** apply when every value stays internal; suggest only when the constants are public or the values are stored or shared
 
 ## Add types to class constants

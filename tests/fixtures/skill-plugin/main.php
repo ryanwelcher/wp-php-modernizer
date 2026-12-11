@@ -8,6 +8,7 @@
 require dirname( __FILE__ ) . '/includes/class-api.php';
 require dirname( __FILE__ ) . '/includes/class-settings.php';
 require dirname( __FILE__ ) . '/includes/class-legacy-widget.php';
+require dirname( __FILE__ ) . '/includes/class-queue.php';
 
 define( 'SKILL_FIXTURE_DIR', plugin_dir_path( __FILE__ ) );
 

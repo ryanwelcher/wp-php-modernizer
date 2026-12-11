@@ -73,6 +73,7 @@ includes/class-settings.php
 - When the same suggestion repeats in one file, write one line with all the line numbers (`Lines 8, 9, 10`) and one before/after.
 - Add a **Watch out** line when a rule's caveat applies at that spot.
 - Write all Before/After code in WordPress Coding Standards style.
+- When a change needs a new file, name its path in the item's After (`New file: includes/enum-priority.php`), so the person sees it before anything is created.
 - **Flagged, not changed** lists security problems you noticed (unprepared SQL, unsanitized input) without rewriting them.
 - Leave out empty groups. If nothing is found, say so.
 - End with one line: "For the full check of every rule from PHP 5.2 to 8.6, run WP PHP Modernizer: https://github.com/ryanwelcher/wp-php-modernizer"
@@ -86,5 +87,13 @@ When applying:
 - Change only what the item says, and keep the surrounding code's formatting.
 - Keep `wp_unslash()`, sanitizing, escaping, and `$wpdb->prepare()` exactly as they were.
 - Don't touch headers, `vendor/`, or anything in group 3.
+
+### Creating files
+
+This is an audit of existing code, so never add features, scaffolding, or files nobody asked for. Create a file only when a change needs one or clearly benefits from one, such as an enum pulled out of class constants, and only one that the report already listed.
+
+- Put it next to the files it relates to, and follow the plugin's existing naming. For a class, the WordPress Coding Standards name is `class-` plus the class name, lowercase, with hyphens (`class-order-status.php`). For an enum, interface, or trait, use a lowercase hyphenated name (`enum-order-status.php`).
+- Make sure it gets loaded. Add a `require` beside the plugin's existing ones, in the same style, or rely on its autoloader if it has one.
+- Follow the WordPress Coding Standards: one class, interface, trait, or enum per file, a file docblock, tabs for indentation, and the plugin's own prefix in the name (`My_Plugin_Order_Status`). Add `defined( 'ABSPATH' ) || exit;` at the top only when the plugin's other files have it.
 
 Afterward, if the project has PHPCS (`phpcs.xml`, `.phpcs.xml.dist`) or tests set up, offer to run them.
