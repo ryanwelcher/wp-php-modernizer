@@ -74,7 +74,7 @@ Newer ways to write code that already works. Put each one in group 2 when its **
 - **Search hint:** `usort\(|uasort\(|uksort\(`, then read the callback
 - **Modern:** `return $a['order'] <=> $b['order'];`
 - **PHP:** 7.0
-- **Why:** `<=>` compares two values and returns -1, 0, or 1, which is exactly what a sort callback needs. One line replaces the chain.
+- **Why:** `<=>` compares two values and returns -1, 0, or 1, the value a sort callback has to return, so the if/else chain becomes one line.
 - **Use when:** the callback compares one pair of values.
 - **Not when / at the edges:** when the old code compares strings with `strcmp()` or `strnatcmp()`, keep it. `<=>` compares differently.
 - **Action:** apply

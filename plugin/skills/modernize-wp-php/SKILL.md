@@ -49,7 +49,7 @@ Requires PHP 7.4 · Requires at least 6.0 (from skill-plugin.php)
 ## 1. Fix before 8.3
 
 includes/class-settings.php
-  [8.0] Line 37  Pass the separator to implode() first   (apply)
+  [7.4] Line 37  Pass the separator to implode() first   (apply)
       Before: implode( $parts, ', ' )
       After:  implode( ', ', $parts )
       Why: Array first was removed in PHP 8.0, so this call throws an error.

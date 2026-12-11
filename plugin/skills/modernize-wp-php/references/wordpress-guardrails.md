@@ -18,7 +18,7 @@ $name = '' !== $title ? $title : 'Untitled';
 
 ## 2. Hooks
 
-A named callback (`'my_function'`) or an array callback (`array( $this, 'method' )`) can be removed with `remove_action()` or `remove_filter()`. A closure or `foo(...)` can't, because each one is a new object. Never turn a named or array callback into a closure or first-class callable. A closure that's already passed to a hook can become an arrow function, since it couldn't be unhooked before either. Methods used as hook callbacks stay `public`.
+A named callback (`'my_function'`) or an array callback (`array( $this, 'method' )`) can be removed with `remove_action()` or `remove_filter()`. A closure or `foo(...)` can't, because each one is a new object. Never turn a named or array callback passed to a hook into a closure or first-class callable. A closure that's already passed to a hook can become an arrow function, since it couldn't be unhooked before either. Methods used as hook callbacks stay `public`.
 
 ```php
 // Don't

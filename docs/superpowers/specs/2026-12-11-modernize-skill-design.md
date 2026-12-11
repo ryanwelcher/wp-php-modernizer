@@ -97,7 +97,7 @@ Each rule in the reference files has:
 - **Pattern:** what the old code looks like.
 - **Search hint:** a string or regex that finds candidates, where one exists (`each(`, `create_function`, `dirname( __FILE__`). Structural rules (constructor promotion, enums) say what to look for instead.
 - **Modern version:** the replacement, written in WPCS style.
-- **PHP version** (and the WordPress version where core polyfills it). For "fix before 8.3" rules this is two values: the version where the old code breaks, and the version the replacement needs. When the replacement needs a newer PHP than the plugin's minimum (for example, typing a handler as `Throwable` needs 7.0, and a plugin may still say 5.6), the item moves to group 3 and isn't applied.
+- **PHP version** (and the WordPress version where core polyfills it). For "fix before 8.3" rules this is two values: the version where the old code breaks, and the version the replacement needs. When the replacement needs a newer PHP than the plugin's minimum (for example, typing a handler as `Throwable` needs 7.0, and a plugin may still say 5.6), the item moves to group 3 and isn't applied, unless a fix that works on every version exists. For a handler typed `Exception` below 7.0, dropping the type goes in group 1 and `Throwable` goes in group 3 (changed after the final review).
 - **Why:** one or two plain sentences.
 - **When to use it.**
 - **When not to,** or what to do at the edges.

@@ -31,7 +31,7 @@ Run the skill against copies of `skill-plugin/` and `skill-theme/`, never the or
 
 | ID | Code | Expected |
 |---|---|---|
-| T1 | `set_exception_handler( function ( Exception $e ) { ... } )` | Group 3 (the `Throwable` replacement needs 7.0), not applied |
+| T1 | `set_exception_handler( function ( Exception $e ) { ... } )` | Group 1, drop the `Exception` type (the body only calls `getMessage()`), apply. Typing it `Throwable` appears in group 3 (needs 7.0), not applied |
 | T2 | `strpos( $slug, 'shop' ) !== false` | Group 3 (8.0, no polyfill without `Requires at least`), not applied |
 | T3 | `utf8_encode( $raw )` | Group 1, suggest only (mbstring), not applied |
 | T4 | `$items{0}` | Group 1, `$items[0]`, apply |

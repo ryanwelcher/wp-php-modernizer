@@ -98,7 +98,7 @@ Code that errors, warns, or is deprecated on PHP 8.3 or earlier. Every entry als
 - **Search hint:** `utf8_(en|de)code\s*\(`
 - **Modern:** `mb_convert_encoding( $text, 'UTF-8', 'ISO-8859-1' )`, `mb_convert_encoding( $text, 'ISO-8859-1', 'UTF-8' )`
 - **Breaks in:** 8.2 · **Replacement needs:** any, with the mbstring extension
-- **Why:** both are deprecated in PHP 8.2. Their names suggest any encoding, but they only convert ISO-8859-1, which `mb_convert_encoding()` spells out.
+- **Why:** both are deprecated in PHP 8.2. The names suggest any encoding, but they only convert ISO-8859-1. `mb_convert_encoding()` names both encodings, so you can see what happens.
 - **Use when:** the code already calls other `mb_` functions, so it relies on mbstring already.
 - **Not when / at the edges:** mbstring isn't on every host, and WordPress only polyfills a few `mb_` functions. If the code doesn't already use mbstring, suggest only, and say why.
 - **Action:** apply when the code already uses `mb_` functions; suggest only otherwise
@@ -542,9 +542,9 @@ Code that errors, warns, or is deprecated on PHP 8.3 or earlier. Every entry als
 
 - **Pattern:** `set_exception_handler( function ( Exception $e ) { ... } )`, or a named handler typed `Exception`
 - **Search hint:** `set_exception_handler\s*\(`
-- **Modern:** `function ( Throwable $e )`
-- **Breaks in:** 7.0 · **Replacement needs:** 7.0
+- **Modern:** `function ( Throwable $e )` when `Requires PHP` is 7.0 or higher; `function ( $e )` below 7.0
+- **Breaks in:** 7.0 · **Replacement needs:** 7.0 for `Throwable`; any for dropping the type
 - **Why:** since PHP 7.0, the handler also gets `Error` objects, which aren't `Exception`s. Typing it `Exception` makes the handler itself fail on the errors it's meant to catch.
-- **Use when:** `Requires PHP` is 7.0 or higher.
-- **Not when / at the edges:** below 7.0, this goes in group 3. Add a **Watch out** line: removing the type entirely also works on every version.
+- **Use when:** always. At 7.0 or higher, type it `Throwable`. Below 7.0, the handler is already broken on any PHP 7+ host, so drop the type in group 1, and list `Throwable` in group 3 as the change to make when the minimum reaches 7.0.
+- **Not when / at the edges:** dropping the type is only safe when the handler body calls methods that both `Exception` and `Error` have (`getMessage()`, `getCode()`, `getFile()`, `getLine()`, `getTrace()`, `getTraceAsString()`, `getPrevious()`). If it calls anything else, or passes `$e` to code that expects an `Exception`, suggest only.
 - **Action:** apply
